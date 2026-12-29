@@ -55,6 +55,41 @@
 .ddz-zone-thinking{display:none}
 @media (prefers-reduced-motion:reduce){.ddz-turn-arrow{animation:none}}
 </style>
+<style>
+/* 大厅比例修正：手机横屏舞台约 693×390，原布局顶栏/底栏过厚、
+   资料卡被 flex 拉长、场次信息条换行成高椭圆，场次卡被挤扁。
+   按舞台高度重新分配：顶栏约47、场次卡约217、难度行约28、底栏约65。 */
+.ddz-lobby .ddz-room-info{flex-wrap:nowrap;white-space:nowrap}
+.ddz-stage-landscape.ddz-short .ddz-lobby-inner{padding:8px 12px;gap:5px}
+.ddz-stage-landscape.ddz-short .ddz-lobby-top{gap:8px}
+.ddz-stage-landscape.ddz-short .ddz-lobby .ddz-title{font-size:21px}
+.ddz-stage-landscape.ddz-short .ddz-lobby .ddz-profile-card{flex:0 1 auto;max-width:190px;min-width:0;gap:7px;padding:3px 14px 3px 4px}
+.ddz-stage-landscape.ddz-short .ddz-profile-card .ddz-avatar2{width:38px;height:38px}
+.ddz-stage-landscape.ddz-short .ddz-name-row{font-size:15px;line-height:1.15}
+.ddz-stage-landscape.ddz-short .ddz-lv-row{margin-top:1px}
+.ddz-stage-landscape.ddz-short .ddz-top-right{gap:6px}
+.ddz-stage-landscape.ddz-short .ddz-lobby .ddz-coins{gap:5px;padding:3px 4px 3px 8px}
+.ddz-stage-landscape.ddz-short .ddz-coins .ddz-coin-icon{width:20px;height:20px;border-width:1.5px;font-size:10px}
+.ddz-stage-landscape.ddz-short .ddz-coins-num{font-size:14px}
+.ddz-stage-landscape.ddz-short .ddz-coins-plus{width:20px;height:20px;min-height:20px;font-size:13px}
+.ddz-stage-landscape.ddz-short .ddz-top-settings{min-height:34px;padding:3px 6px}
+.ddz-stage-landscape.ddz-short .ddz-top-settings img{width:24px;height:24px}
+.ddz-stage-landscape.ddz-short .ddz-lobby .ddz-rooms{gap:12px;padding-top:2px}
+.ddz-stage-landscape.ddz-short .ddz-lobby .ddz-room{gap:4px;padding:8px 10px;border-radius:20px}
+.ddz-stage-landscape.ddz-short .ddz-room-img{min-height:0}
+.ddz-stage-landscape.ddz-short .ddz-lobby .ddz-room-name{font-size:23px;line-height:1.12}
+.ddz-stage-landscape.ddz-short .ddz-lobby .ddz-room-info{gap:7px;margin-top:1px;padding:5px 8px;font-size:12px}
+.ddz-stage-landscape.ddz-short .ddz-room-info .ddz-coin-icon{width:18px;height:18px;border-width:1.5px;font-size:9px}
+.ddz-stage-landscape.ddz-short .ddz-room-start{min-height:44px;margin-top:2px;padding:8px 12px;font-size:16px;letter-spacing:1px;white-space:nowrap}
+.ddz-stage-landscape.ddz-short .ddz-lobby .ddz-difficulty{gap:7px;font-size:12.5px}
+.ddz-stage-landscape.ddz-short .ddz-lobby .ddz-chip,.ddz-stage-landscape.ddz-short .ddz-lobby .ddz-chip-on{min-height:27px;padding:3px 15px;font-size:12.5px}
+.ddz-stage-landscape.ddz-short .ddz-lobby .ddz-opp-preview{margin-left:2px;font-size:12px}
+.ddz-stage-landscape .ddz-lobby .ddz-lobby-menu{grid-template-columns:repeat(5,1fr)}
+.ddz-stage-landscape.ddz-short .ddz-lobby .ddz-lobby-menu{width:100%;max-width:600px;margin:0 auto;padding:5px 10px 4px;border-radius:20px}
+.ddz-stage-landscape.ddz-short .ddz-menu-img{width:36px;height:36px}
+.ddz-stage-landscape.ddz-short .ddz-menu-orient{width:36px;height:36px;border-width:2px;font-size:18px}
+.ddz-stage-landscape.ddz-short .ddz-menu-label{padding:0 8px;font-size:11px;line-height:1.5}
+</style>
   </head>
   <body>
     <div id="ddz-boot" role="status" aria-label="小怡斗地主加载中">
