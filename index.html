@@ -1,0 +1,1501 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>小怡斗地主</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --gold:#ffb300;--gold2:#ff8f00;--ink:#17324a;--cardback:#1e6fd9;--cardback2:#0d3f86;
+  --panel:#ffffff;--muted:#6b7f8f;--red:#e23b3b;--green:#1f9d55;
+}
+body[data-cardback="emerald"]{--cardback:#0da678;--cardback2:#065f46}
+body[data-cardback="royal"]{--cardback:#8b3fd9;--cardback2:#4c1d95}
+body[data-cardback="flame"]{--cardback:#f0512e;--cardback2:#8f1d04}
+html,body{margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  color:var(--ink);min-height:100dvh;overflow-x:hidden;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  background:linear-gradient(180deg,#4db8ff 0%,#7fd0ff 34%,#b9e7ff 68%,#e3f6ff 100%);
+  user-select:none;-webkit-user-select:none;
+}
+button{font-family:inherit;cursor:pointer;border:none;min-height:36px}
+button:active{transform:translateY(1px) scale(.98)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.hidden{display:none!important}
+
+/* ---------- Lobby ---------- */
+#lobby{min-height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.85;filter:blur(1px);pointer-events:none}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud.c1{width:180px;height:44px;top:74px;left:-40px;animation:drift 46s linear infinite}
+.cloud.c1::before{width:74px;height:74px;top:-38px;left:30px}
+.cloud.c1::after{width:52px;height:52px;top:-24px;left:96px}
+.cloud.c2{width:130px;height:34px;top:150px;right:-30px;animation:drift 60s linear infinite reverse}
+.cloud.c2::before{width:56px;height:56px;top:-28px;left:22px}
+.cloud.c2::after{width:40px;height:40px;top:-18px;left:72px}
+.cloud.c3{width:220px;height:50px;bottom:120px;left:8%;opacity:.5;animation:drift 80s linear infinite}
+.cloud.c3::before{width:88px;height:88px;top:-44px;left:40px}
+.cloud.c3::after{width:60px;height:60px;top:-28px;left:122px}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(56px)}}
+.suit-float{position:absolute;font-size:44px;opacity:.14;pointer-events:none;animation:bob 5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.cloud,.suit-float{animation:none}}
+
+.topbar{position:relative;z-index:3;display:flex;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
+.icon-btn{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.9);font-size:20px;box-shadow:0 3px 0 rgba(13,71,120,.35);display:flex;align-items:center;justify-content:center;flex:none}
+.profile{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.88);border-radius:999px;padding:5px 14px 5px 5px;box-shadow:0 3px 0 rgba(13,71,120,.3);cursor:pointer;min-height:42px}
+.profile .ava{width:34px;height:34px;border-radius:50%;background:linear-gradient(145deg,#ffe082,#ffb300);display:flex;align-items:center;justify-content:center;font-size:20px;border:2px solid #fff}
+.profile .pname{font-weight:800;font-size:15px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvwrap{display:flex;align-items:center;gap:6px}
+.lv-badge{background:linear-gradient(180deg,#ffca28,#ff8f00);color:#fff;font-weight:900;font-size:12px;border-radius:8px;padding:2px 7px;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.expbar{width:74px;height:9px;background:rgba(23,50,74,.18);border-radius:99px;overflow:hidden}
+.expbar i{display:block;height:100%;background:linear-gradient(90deg,#29b6f6,#66bb6a);border-radius:99px;transition:width .5s}
+.wallet{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(13,55,92,.55);color:#fff;font-weight:800;border-radius:999px;padding:7px 13px;font-size:15px;min-height:36px}
+.pill .plus{background:var(--gold);color:#5d3a00;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1}
+.top-actions{display:flex;gap:8px}
+.welfare-btn{background:linear-gradient(180deg,#ff7eb6,#ec407a);color:#fff;font-weight:900;border-radius:999px;padding:0 16px;font-size:14px;box-shadow:0 3px 0 #ad1457;position:relative}
+.dot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;background:#ffeb3b;border:2px solid #fff;border-radius:50%}
+
+.hero{position:relative;z-index:2;text-align:center;padding:6px 12px 0}
+.hero h1{
+  margin:0;font-family:"STKaiti","KaiTi","PingFang SC",serif;font-size:clamp(44px,9vw,84px);letter-spacing:.06em;line-height:1.08;
+  color:#fff;font-weight:900;
+  text-shadow:0 2px 0 #1e88e5,0 4px 0 #1565c0,0 7px 0 rgba(13,71,120,.55),0 12px 26px rgba(13,71,120,.45);
+}
+.hero h1 .accent{color:#ffe082}
+.hero .sub{margin-top:8px;display:inline-block;background:rgba(255,255,255,.85);color:#0d5aa6;font-weight:800;border-radius:999px;padding:6px 20px;font-size:clamp(13px,2.6vw,17px);letter-spacing:.22em;box-shadow:0 3px 10px rgba(13,71,120,.25)}
+
+.diff-row{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap;padding:0 10px}
+.diff-row .lbl{font-weight:800;color:#0d4d84;background:rgba(255,255,255,.7);padding:6px 12px;border-radius:999px;font-size:14px}
+.diff-btn{background:rgba(255,255,255,.85);color:#0d4d84;font-weight:800;border-radius:999px;padding:8px 18px;font-size:15px;box-shadow:0 3px 0 rgba(13,71,120,.35)}
+.diff-btn.on{background:linear-gradient(180deg,#ffb300,#ff8f00);color:#fff;box-shadow:0 3px 0 #c25e00;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+
+.rooms{position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center;gap:18px;padding:22px 18px 10px;flex-wrap:wrap}
+.room{
+  width:min(300px,86vw);border-radius:26px;padding:22px 20px 20px;text-align:center;color:#fff;position:relative;overflow:hidden;
+  box-shadow:0 14px 30px rgba(13,71,120,.35),inset 0 2px 0 rgba(255,255,255,.5);
+  transition:transform .15s;
+}
+.room:hover{transform:translateY(-5px)}
+.room::after{content:"";position:absolute;inset:auto -30% -55% -30%;height:70%;background:radial-gradient(ellipse at center,rgba(255,255,255,.35),transparent 70%);pointer-events:none}
+.room.r1{background:linear-gradient(165deg,#66bb6a,#2e7d32)}
+.room.r2{background:linear-gradient(165deg,#42a5f5,#1565c0)}
+.room.r3{background:linear-gradient(165deg,#ab47bc,#6a1b9a)}
+.room .ricon{font-size:52px;line-height:1;filter:drop-shadow(0 5px 6px rgba(0,0,0,.3))}
+.room h2{margin:8px 0 2px;font-size:28px;letter-spacing:.1em;text-shadow:0 2px 4px rgba(0,0,0,.35)}
+.room .rmeta{font-size:14px;opacity:.95;font-weight:700;line-height:1.75}
+.room .rmeta b{color:#ffe082;font-size:16px}
+.room .enter{margin-top:14px;width:100%;background:linear-gradient(180deg,#ffd54f,#ff8f00);color:#5d3a00;font-size:19px;font-weight:900;letter-spacing:.14em;border-radius:999px;padding:12px 0;box-shadow:0 5px 0 #c25e00;position:relative;z-index:1}
+.room .lock{position:absolute;top:12px;right:14px;background:rgba(0,0,0,.3);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800}
+.quick-row{position:relative;z-index:2;text-align:center;padding:2px 10px 8px}
+.quick-btn{background:linear-gradient(180deg,#ff7043,#e64a19);color:#fff;font-size:20px;font-weight:900;letter-spacing:.2em;border-radius:999px;padding:13px 52px;box-shadow:0 6px 0 #bf360c,0 12px 24px rgba(230,74,25,.4)}
+
+.bottomnav{position:relative;z-index:3;display:flex;justify-content:center;gap:6px;padding:8px 10px 4px;flex-wrap:wrap}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:1px;background:rgba(255,255,255,.9);border-radius:16px;padding:7px 16px;font-size:13px;font-weight:800;color:#0d4d84;box-shadow:0 3px 0 rgba(13,71,120,.3);min-width:76px;position:relative}
+.nav-btn .ni{font-size:21px;line-height:1.15}
+.lobby-foot{position:relative;z-index:2;text-align:center;font-size:12px;color:#0d5aa6;opacity:.85;padding:6px 12px 12px;font-weight:600}
+
+/* ---------- Game ---------- */
+#game{min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse 120% 90% at 50% 38%,#2e9e6b 0%,#1c7a4d 45%,#0f5a38 78%,#093d26 100%);position:relative;overflow:hidden}
+#game::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 50% 42%,transparent 55%,rgba(0,0,0,.35) 100%);pointer-events:none}
+.rotate-tip{display:none;background:#ff8f00;color:#fff;font-weight:800;text-align:center;padding:8px 12px;font-size:14px;position:relative;z-index:20}
+@media (orientation:portrait) and (max-width:760px){.rotate-tip{display:block}}
+.game-top{position:relative;z-index:5;display:flex;align-items:center;gap:8px;padding:8px 12px;color:#fff;flex-wrap:wrap}
+.gbtn{background:rgba(0,0,0,.35);color:#fff;font-weight:800;border-radius:999px;padding:7px 14px;font-size:14px;border:1px solid rgba(255,255,255,.35)}
+.room-info{font-weight:800;font-size:14px;background:rgba(0,0,0,.3);border-radius:999px;padding:7px 14px}
+.room-info b{color:#ffe082}
+.bottom-cards{display:flex;align-items:center;gap:5px;margin-left:auto}
+.bottom-cards .bl{font-size:12px;font-weight:800;opacity:.9}
+.table{position:relative;z-index:2;flex:1;min-height:0}
+.seat{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;z-index:4}
+.seat.left{left:10px;top:6%}
+.seat.right{right:10px;top:6%}
+.seat .ava{width:56px;height:56px;border-radius:50%;background:linear-gradient(145deg,#fff8e1,#ffe082);border:3px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 5px 12px rgba(0,0,0,.35);position:relative}
+.seat.active .ava{border-color:#ffeb3b;box-shadow:0 0 0 4px rgba(255,235,59,.55),0 5px 12px rgba(0,0,0,.35)}
+.seat .sname{color:#fff;font-weight:800;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6);background:rgba(0,0,0,.35);padding:2px 10px;border-radius:999px;white-space:nowrap}
+.seat .role-tag{position:absolute;top:-10px;right:-14px;background:linear-gradient(180deg,#ffb300,#ff8f00);color:#fff;font-size:11px;font-weight:900;border-radius:8px;padding:2px 7px;transform:rotate(10deg);box-shadow:0 2px 5px rgba(0,0,0,.35);z-index:2}
+.seat .role-tag.farmer{background:linear-gradient(180deg,#66bb6a,#2e7d32)}
+.count-badge{background:#e23b3b;color:#fff;font-weight:900;font-size:13px;border-radius:999px;padding:1px 10px;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.opp-backs{display:flex;justify-content:center}
+.opp-backs .mini-back{margin-left:-13px}
+.opp-backs .mini-back:first-child{margin-left:0}
+.speech{position:absolute;background:#fff;color:var(--ink);font-weight:800;font-size:14px;border-radius:14px;padding:7px 13px;box-shadow:0 4px 12px rgba(0,0,0,.3);opacity:0;transform:translateY(6px) scale(.92);transition:all .18s;pointer-events:none;z-index:8;white-space:nowrap;max-width:46vw}
+.speech.show{opacity:1;transform:none}
+.speech.sp-left{left:86px;top:9%}
+.speech.sp-right{right:86px;top:9%}
+.speech.sp-me{left:50%;bottom:31%;transform:translate(-50%,6px) scale(.92)}
+.speech.sp-me.show{transform:translate(-50%,0)}
+.play-zone{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:min(680px,72vw);z-index:3}
+.last-play{display:flex;justify-content:center;min-height:64px;align-items:center}
+.pass-label{color:#fff;font-size:22px;font-weight:900;letter-spacing:.3em;text-shadow:0 2px 6px rgba(0,0,0,.55);background:rgba(0,0,0,.3);border-radius:999px;padding:6px 22px 6px 30px}
+.turn-hint{color:#fff;font-weight:800;font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,.6);background:rgba(0,0,0,.28);border-radius:999px;padding:5px 18px;text-align:center}
+.my-seat{position:absolute;left:12px;bottom:8px;z-index:5;display:flex;align-items:center;gap:8px;color:#fff}
+.my-seat .ava{width:50px;height:50px;border-radius:50%;background:linear-gradient(145deg,#fff8e1,#ffe082);border:3px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:27px;position:relative}
+.my-seat.active .ava{border-color:#ffeb3b;box-shadow:0 0 0 4px rgba(255,235,59,.55)}
+.my-seat .sname{font-weight:800;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.my-seat .scoins{font-size:12px;opacity:.92;font-weight:700}
+.controls{position:relative;z-index:6;display:flex;justify-content:center;gap:10px;padding:6px 10px 2px;flex-wrap:wrap;min-height:52px;align-items:center}
+.act-btn{font-size:17px;font-weight:900;letter-spacing:.08em;border-radius:999px;padding:11px 30px;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.act-btn.play{background:linear-gradient(180deg,#ffb300,#ff8f00);color:#5d3a00;box-shadow:0 4px 0 #c25e00}
+.act-btn.pass{background:linear-gradient(180deg,#90a4ae,#607d8b);box-shadow:0 4px 0 #455a64}
+.act-btn.hint{background:linear-gradient(180deg,#42a5f5,#1565c0);box-shadow:0 4px 0 #0d47a1}
+.act-btn.sort{background:linear-gradient(180deg,#66bb6a,#2e7d32);box-shadow:0 4px 0 #1b5e20}
+.act-btn.bid{background:linear-gradient(180deg,#ab47bc,#6a1b9a);box-shadow:0 4px 0 #4a148c;padding:11px 24px}
+.act-btn.double{background:linear-gradient(180deg,#ef5350,#c62828);box-shadow:0 4px 0 #7f0000}
+.hand-wrap{position:relative;z-index:5;display:flex;justify-content:center;padding:14px 6px 12px}
+.hand{position:relative;height:calc(var(--ch,96px) + 18px)}
+.hand .card{position:absolute;bottom:0;transition:transform .13s,box-shadow .13s;cursor:pointer}
+.hand .card.sel{transform:translateY(-18px);box-shadow:0 0 0 3px #ffeb3b,0 10px 18px rgba(0,0,0,.4)}
+.hand.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+/* cards */
+.card{
+  width:var(--cw,66px);height:var(--ch,94px);background:linear-gradient(160deg,#ffffff,#f2f5f8);border-radius:9px;
+  border:1px solid #c9d4dd;box-shadow:0 3px 8px rgba(0,0,0,.3);position:relative;color:#1c2b38;flex:none;
+}
+.card .corner{position:absolute;top:4px;left:6px;text-align:center;line-height:1.02;font-weight:900}
+.card .corner .rk{font-size:calc(var(--cw,66px)*.30);display:block;letter-spacing:-.03em}
+.card .corner .st{font-size:calc(var(--cw,66px)*.24);display:block}
+.card .big-suit{position:absolute;right:5px;bottom:2px;font-size:calc(var(--cw,66px)*.5);opacity:.92;line-height:1}
+.card.red{color:#d32f2f}
+.card.joker .corner .rk{font-size:calc(var(--cw,66px)*.24);writing-mode:vertical-rl;letter-spacing:.18em}
+.card.joker.big{color:#d32f2f}
+.card.joker.small{color:#37474f}
+.card .joker-face{position:absolute;right:4px;bottom:4px;font-size:calc(var(--cw,66px)*.44);line-height:1}
+.mini-card{--cw:42px;--ch:60px;margin-left:-16px}
+.mini-card:first-child{margin-left:0}
+.mini-back{width:26px;height:38px;border-radius:5px;background:repeating-linear-gradient(45deg,var(--cardback) 0 5px,var(--cardback2) 5px 10px);border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.35);flex:none}
+.bottom-mini{--cw:34px;--ch:48px}
+.bottom-mini .corner .rk{font-size:12px}.bottom-mini .corner .st{font-size:10px}.bottom-mini .big-suit{font-size:16px}
+.cardback-mini{width:34px;height:48px;border-radius:6px;background:repeating-linear-gradient(45deg,var(--cardback) 0 6px,var(--cardback2) 6px 12px);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.counter-bar{position:relative;z-index:5;display:none;justify-content:center;gap:3px;flex-wrap:wrap;padding:0 10px}
+.counter-bar.show{display:flex}
+.counter-bar span{background:rgba(0,0,0,.4);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px}
+.counter-bar span.zero{opacity:.4;text-decoration:line-through}
+
+/* ---------- Modal / toast ---------- */
+.overlay{position:fixed;inset:0;background:rgba(8,32,52,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)}
+.panel{background:var(--panel);border-radius:24px;width:min(560px,94vw);max-height:88dvh;overflow-y:auto;padding:22px 22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.4);animation:pop .18s}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.panel h2{margin:0 0 4px;font-size:23px;display:flex;align-items:center;gap:8px}
+.panel .psub{color:var(--muted);font-size:13px;margin-bottom:14px;font-weight:600}
+.panel .close-x{margin-left:auto;width:36px;height:36px;border-radius:50%;background:#eef3f7;font-size:17px;font-weight:900;color:var(--muted);flex:none}
+.row-item{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #edf2f6}
+.row-item:last-child{border-bottom:none}
+.row-item .ri{font-size:30px;width:44px;text-align:center;flex:none}
+.row-item .rt{flex:1;min-width:0}
+.row-item .rt b{font-size:15px;display:block}
+.row-item .rt small{color:var(--muted);font-weight:600}
+.prog{height:8px;background:#e6eef4;border-radius:99px;overflow:hidden;margin-top:5px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#29b6f6,#66bb6a)}
+.claim-btn{background:linear-gradient(180deg,#ffb300,#ff8f00);color:#5d3a00;font-weight:900;border-radius:999px;padding:9px 18px;font-size:14px;box-shadow:0 3px 0 #c25e00;flex:none}
+.claim-btn.done{background:#e6eef4;color:var(--muted);box-shadow:none}
+.big-btn{width:100%;background:linear-gradient(180deg,#ffb300,#ff8f00);color:#5d3a00;font-size:18px;font-weight:900;letter-spacing:.1em;border-radius:999px;padding:13px 0;box-shadow:0 4px 0 #c25e00;margin-top:14px}
+.ghost-btn{width:100%;background:#eef3f7;color:var(--ink);font-size:16px;font-weight:800;border-radius:999px;padding:12px 0;margin-top:10px}
+.btn-pair{display:flex;gap:10px}.btn-pair .big-btn,.btn-pair .ghost-btn{flex:1}
+input[type=text]{width:100%;font-size:17px;font-weight:700;padding:12px 16px;border:2px solid #d7e3ec;border-radius:14px;outline:none;font-family:inherit}
+input[type=text]:focus{border-color:#29b6f6}
+.ava-pick{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.ava-pick button{width:50px;height:50px;border-radius:50%;font-size:27px;background:#f2f7fb;border:3px solid transparent}
+.ava-pick button.on{border-color:var(--gold);background:#fff8e1}
+.set-row{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid #edf2f6;font-weight:800}
+.set-row .grow{flex:1}
+.switch{width:56px;height:32px;border-radius:999px;background:#cfdbe4;position:relative;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:left .2s}
+.switch.on{background:var(--green)}
+.switch.on::after{left:27px}
+.seg{display:flex;background:#eef3f7;border-radius:999px;padding:3px;gap:3px}
+.seg button{border-radius:999px;padding:7px 15px;font-weight:800;background:transparent;color:var(--muted);font-size:14px}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.rules-txt{font-size:14px;line-height:1.85;color:#33475a;font-weight:600}
+.rules-txt b{color:var(--ink)}
+.rules-txt table{width:100%;border-collapse:collapse;margin:8px 0}
+.rules-txt td{border-bottom:1px solid #edf2f6;padding:5px 4px;vertical-align:top}
+.rules-txt td:first-child{font-weight:900;color:var(--ink);white-space:nowrap;width:92px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:8px}
+.stat-cell{background:#f2f8fd;border-radius:16px;padding:12px 6px;text-align:center}
+.stat-cell b{font-size:21px;display:block;color:#0d5aa6}
+.stat-cell small{color:var(--muted);font-weight:800}
+.hist-row{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid #edf2f6;font-size:13px;font-weight:700}
+.hist-row .res{font-weight:900;border-radius:8px;padding:2px 9px;flex:none}
+.res.win{background:#e3f6e9;color:var(--green)}.res.lose{background:#fde7e7;color:var(--red)}
+.hist-row .hmeta{flex:1;color:var(--muted)}
+.hist-row .hdelta{font-weight:900}
+.settle-head{text-align:center;padding:4px 0 8px}
+.settle-head .sicon{font-size:58px;line-height:1.1}
+.settle-head h2{justify-content:center;font-size:30px}
+.settle-lines{background:#f7fbfe;border-radius:16px;padding:12px 16px;font-size:14px;font-weight:700;line-height:2;color:#33475a}
+.settle-lines .sl{display:flex;justify-content:space-between;gap:12px}
+.settle-lines b{color:var(--ink)}
+.pos{color:var(--green)}.neg{color:var(--red)}
+#toast{position:fixed;left:50%;top:16%;transform:translate(-50%,-12px);background:rgba(13,40,64,.92);color:#fff;font-weight:800;font-size:15px;border-radius:999px;padding:11px 24px;z-index:90;opacity:0;pointer-events:none;transition:all .2s;max-width:90vw;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:640px){
+  .expbar{display:none}
+  .room{padding:16px 16px 16px}
+  .room .ricon{font-size:40px}
+  .seat .ava{width:46px;height:46px;font-size:25px}
+  .speech.sp-left{left:64px}.speech.sp-right{right:64px}
+  .act-btn{padding:10px 20px;font-size:16px}
+  .my-seat{display:none}
+  .nav-btn{min-width:62px;padding:6px 8px}
+}
+@media (max-height:520px){
+  .hero h1{font-size:44px}
+  .room .ricon{font-size:34px}
+  .room{padding:12px 16px}
+  .rooms{padding-top:10px}
+}
+
+/* ---------- Lobby rebuild: blue-white landscape ---------- */
+#lobby{background:linear-gradient(180deg,#eaf6ff 0%,#cfeaff 55%,#a8dcff 100%)}
+.lobby-shell{position:relative;z-index:2;flex:1;display:grid;grid-template-columns:118px 1fr 196px;gap:14px;padding:14px;min-height:0;align-items:stretch}
+.left-rail{display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.82);border:2px solid rgba(255,255,255,.95);border-radius:22px;padding:12px 10px;box-shadow:0 10px 24px rgba(13,71,120,.22)}
+.left-rail .rail-title{font-weight:900;color:#0d5aa6;text-align:center;font-size:13px;letter-spacing:.18em}
+.rail-btn{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid #d9ecfb;border-radius:16px;padding:10px 4px;font-size:14px;font-weight:900;color:#0d4d84;box-shadow:0 3px 0 rgba(13,71,120,.22);position:relative;flex:1;justify-content:center}
+.rail-btn .ni{font-size:23px;line-height:1.1}
+.lobby-main{display:flex;flex-direction:column;min-width:0}
+.lobby-main .hero{padding:2px 8px 0}
+.lobby-main .hero h1{font-size:clamp(40px,6.2vw,68px);white-space:nowrap}
+.lobby-main .rooms{padding:14px 2px 6px;gap:14px;flex-wrap:nowrap}
+.lobby-main .room{width:auto;flex:1;min-width:0;padding:16px 12px 14px}
+.lobby-main .room h2{font-size:24px;white-space:nowrap}
+.lobby-main .room .enter{letter-spacing:.06em;font-size:17px;white-space:nowrap}
+.lobby-main .room .enter:disabled{background:linear-gradient(180deg,#b0bec5,#78909c);color:#fff;box-shadow:0 5px 0 #546e7a}
+.right-panel{display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.88);border:2px solid rgba(255,255,255,.95);border-radius:22px;padding:14px 12px;box-shadow:0 10px 24px rgba(13,71,120,.22);align-items:stretch}
+.right-panel .ava-big{width:64px;height:64px;margin:0 auto;border-radius:50%;background:linear-gradient(145deg,#fff8e1,#ffe082);border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 5px 12px rgba(13,71,120,.3);cursor:pointer}
+.right-panel .pname2{text-align:center;font-weight:900;font-size:19px;color:#0d4d84}
+.right-panel .lvline{display:flex;justify-content:center;align-items:center;gap:6px}
+.right-panel .pill{justify-content:center}
+.right-panel .music-btn{background:#eef6fd;border:2px solid #d9ecfb;border-radius:14px;padding:9px 6px;font-weight:800;color:#0d4d84;font-size:13px;line-height:1.5}
+.right-panel .settings-btn{background:linear-gradient(180deg,#42a5f5,#1565c0);color:#fff;border-radius:14px;padding:11px 6px;font-weight:900;font-size:16px;box-shadow:0 4px 0 #0d47a1}
+.right-panel .welfare-btn{padding:11px 6px;border-radius:14px}
+@media (orientation:portrait){
+  .lobby-shell{grid-template-columns:1fr;grid-template-rows:auto auto auto}
+  .left-rail{flex-direction:row;flex-wrap:wrap}
+  .left-rail .rail-title{width:100%}
+  .rail-btn{flex:1 1 30%;padding:8px 2px}
+  .lobby-main .rooms{flex-wrap:wrap}
+  .lobby-main .room{flex:1 1 42%}
+  .right-panel{flex-direction:row;flex-wrap:wrap;align-items:center}
+  .right-panel .ava-big{margin:0}
+}
+@media (max-height:520px){
+  .lobby-shell{padding:8px;gap:9px}
+  .lobby-main .hero h1{font-size:38px}
+  .lobby-main .room .ricon{font-size:30px}
+  .rail-btn{padding:6px 2px;font-size:13px}
+  .rail-btn .ni{font-size:19px}
+}
+</style>
+</head>
+<body>
+<div id="lobby"></div>
+<div id="game" class="hidden"></div>
+<div id="modal-root"></div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* ================= 本局数据（无存档：刷新即恢复新档） ================= */
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function defaultSave(){return{
+  name:"小怡",avatar:"🐰",coins:1000,diamonds:0,exp:0,
+  settings:{music:false,sound:true,aiLevel:1,speed:2},
+  stats:{games:0,wins:0,landlordGames:0,landlordWins:0,bombs:0,springs:0,biggestWin:0,streak:0,bestStreak:0},
+  daily:{date:todayStr(),claimedWelfare:false,progress:{},claimed:{}},
+  achievementsClaimed:{},owned:{},equippedCardback:"classic",
+  history:[]
+};}
+var S=defaultSave();
+function loadSave(){document.body.dataset.cardback=S.equippedCardback||"classic";}
+function save(){/* 无存档版：不写任何本地存储，刷新恢复新档 */}
+function levelOf(){return Math.floor(S.exp/100)+1;}
+function fmt(n){return Number(n).toLocaleString("zh-CN");}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function $(id){return document.getElementById(id);}
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},2200);}
+
+/* ================= 音效（WebAudio 合成） ================= */
+var AC=null,musicTimer=null,musicStep=0;
+function audioCtx(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();
+  return AC;
+}
+function tone(freq,dur,type,vol,when,slideTo){
+  var ac=audioCtx();if(!ac)return;
+  var t=ac.currentTime+(when||0),o=ac.createOscillator(),g=ac.createGain();
+  o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(vol||0.12,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+0.02);
+}
+function noiseBurst(dur,vol){
+  var ac=audioCtx();if(!ac)return;
+  var n=Math.floor(ac.sampleRate*dur),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  var src=ac.createBufferSource();src.buffer=buf;
+  var f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=900;
+  var g=ac.createGain();g.gain.value=vol||0.25;
+  src.connect(f);f.connect(g);g.connect(ac.destination);src.start();
+}
+function sfx(name){
+  if(!S.settings.sound)return;
+  if(name==="click")tone(660,0.07,"triangle",0.08);
+  else if(name==="select")tone(880,0.05,"triangle",0.06);
+  else if(name==="deal"){noiseBurst(0.08,0.07);tone(520,0.06,"triangle",0.05);}
+  else if(name==="play"){noiseBurst(0.1,0.14);tone(392,0.09,"triangle",0.1);}
+  else if(name==="pass")tone(330,0.12,"sine",0.07,0,262);
+  else if(name==="bid"){tone(587,0.1,"triangle",0.1);tone(880,0.14,"triangle",0.1,0.09);}
+  else if(name==="bomb"){noiseBurst(0.55,0.4);tone(140,0.5,"sawtooth",0.16,0,45);}
+  else if(name==="win"){[523,659,784,1047,1319].forEach(function(f,i){tone(f,0.22,"triangle",0.12,i*0.11);});}
+  else if(name==="lose"){[392,330,262,196].forEach(function(f,i){tone(f,0.24,"sine",0.1,i*0.14);});}
+  else if(name==="coin"){[988,1319,1568].forEach(function(f,i){tone(f,0.14,"square",0.05,i*0.07);});}
+  else if(name==="error")tone(196,0.16,"square",0.06);
+}
+var MELODY=[523,587,659,784,659,587,523,587,659,659,587,587,523,587,659,784,880,784,659,587,523,440,523,587,523,0,523,0];
+function startMusic(){
+  stopMusic();
+  if(!S.settings.music)return;
+  musicTimer=setInterval(function(){
+    if(!S.settings.music)return;
+    var f=MELODY[musicStep%MELODY.length];musicStep++;
+    if(f)tone(f,0.34,"triangle",0.035);
+    if(musicStep%4===0)tone(262,0.5,"sine",0.028);
+  },360);
+}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}}
+document.addEventListener("pointerdown",function(){audioCtx();},{once:false});
+
+/* ================= 牌型逻辑（纯函数） ================= */
+var SUITS=["♠","♥","♣","♦"];
+function rankLabel(v){return v<=10?String(v):{11:"J",12:"Q",13:"K",14:"A",15:"2",16:"小王",17:"大王"}[v];}
+function makeDeck(){
+  var deck=[],id=0;
+  for(var v=3;v<=15;v++)for(var s=0;s<4;s++)deck.push({id:id++,v:v,suit:s});
+  deck.push({id:id++,v:16,suit:-1});deck.push({id:id++,v:17,suit:-1});
+  return deck;
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function sortHand(h){return h.slice().sort(function(a,b){return b.v-a.v||a.suit-b.suit;});}
+function countsOf(cards){
+  var m={};cards.forEach(function(c){m[c.v]=(m[c.v]||0)+1;});
+  return m;
+}
+function isConsecutive(vals){for(var i=1;i<vals.length;i++)if(vals[i]!==vals[i-1]+1)return false;return true;}
+/* 返回 {type,main,len,label} 或 null。main=决定大小的点数，len=张数 */
+function evaluate(cards){
+  if(!cards||!cards.length)return null;
+  var n=cards.length,m=countsOf(cards);
+  var vals=Object.keys(m).map(Number).sort(function(a,b){return a-b;});
+  var byCount={};vals.forEach(function(v){(byCount[m[v]]=byCount[m[v]]||[]).push(v);});
+  if(n===2&&m[16]&&m[17])return{type:"rocket",main:17,len:2,label:"王炸"};
+  if(n===4&&vals.length===1)return{type:"bomb",main:vals[0],len:4,label:"炸弹"};
+  if(n===1)return{type:"single",main:vals[0],len:1,label:"单张"};
+  if(n===2&&vals.length===1)return{type:"pair",main:vals[0],len:2,label:"对子"};
+  if(n===3&&vals.length===1)return{type:"trio",main:vals[0],len:3,label:"三张"};
+  if(n===4&&byCount[3])return{type:"trio_single",main:byCount[3][0],len:4,label:"三带一"};
+  if(n===5&&byCount[3]&&byCount[2])return{type:"trio_pair",main:byCount[3][0],len:5,label:"三带二"};
+  /* 飞机：连续三张（点数<=A），可带单/带对/不带 */
+  var trioVals=vals.filter(function(v){return m[v]>=3&&v<=14;});
+  for(var k=Math.floor(n/3);k>=2;k--){
+    for(var s=0;s+k<=trioVals.length;s++){
+      var seq=trioVals.slice(s,s+k);
+      if(!isConsecutive(seq))continue;
+      var rest={};vals.forEach(function(v){rest[v]=m[v];});
+      seq.forEach(function(v){rest[v]-=3;});
+      var restCards=0,restPairs=0;
+      Object.keys(rest).forEach(function(v){restCards+=rest[v];if(rest[v]===2)restPairs++;});
+      if(restCards===0&&n===3*k)return{type:"plane",main:seq[k-1],len:n,label:"飞机"};
+      if(restCards===k&&n===4*k)return{type:"plane_single",main:seq[k-1],len:n,label:"飞机带单"};
+      if(restCards===2*k&&restPairs===k&&n===5*k)return{type:"plane_pair",main:seq[k-1],len:n,label:"飞机带对"};
+    }
+  }
+  if(n===6&&byCount[4])return{type:"four_two_single",main:byCount[4][0],len:6,label:"四带二"};
+  if(n===8&&byCount[4]&&byCount[2]&&byCount[2].length===2)return{type:"four_two_pair",main:byCount[4][0],len:8,label:"四带两对"};
+  if(n>=5&&vals.length===n&&vals[n-1]<=14&&isConsecutive(vals))
+    return{type:"straight",main:vals[n-1],len:n,label:"顺子"};
+  if(n>=6&&n%2===0&&vals.every(function(v){return m[v]===2&&v<=14;})&&isConsecutive(vals))
+    return{type:"pair_straight",main:vals[vals.length-1],len:n,label:"连对"};
+  return null;
+}
+function canBeat(ev,target){
+  if(!ev)return false;
+  if(!target)return true;
+  if(ev.type==="rocket")return target.type!=="rocket";
+  if(target.type==="rocket")return false;
+  if(ev.type==="bomb"&&target.type!=="bomb")return true;
+  if(ev.type!==target.type||ev.len!==target.len)return false;
+  return ev.main>target.main;
+}
+function groupByRank(hand){
+  var g={};hand.forEach(function(c){(g[c.v]=g[c.v]||[]).push(c);});
+  return g;
+}
+function combos(arr,k,cap){
+  var out=[];
+  (function rec(start,pick){
+    if(out.length>=(cap||400))return;
+    if(pick.length===k){out.push(pick.slice());return;}
+    for(var i=start;i<arr.length;i++){pick.push(arr[i]);rec(i+1,pick);pick.pop();}
+  })(0,[]);
+  return out;
+}
+/* 生成手牌所有合法出牌（每种点数组合取代表牌） */
+function genMoves(hand){
+  var g=groupByRank(hand);
+  var vals=Object.keys(g).map(Number).sort(function(a,b){return a-b;});
+  var moves=[];
+  function take(v,cnt){return g[v].slice(0,cnt);}
+  vals.forEach(function(v){
+    moves.push(take(v,1));
+    if(g[v].length>=2)moves.push(take(v,2));
+    if(g[v].length>=3)moves.push(take(v,3));
+    if(g[v].length===4)moves.push(take(v,4)); /* 炸弹 */
+  });
+  if(g[16]&&g[17])moves.push([g[16][0],g[17][0]]);
+  /* 三带一 / 三带二 */
+  vals.forEach(function(v){
+    if(g[v].length<3)return;
+    vals.forEach(function(w){
+      if(w===v)return;
+      moves.push(take(v,3).concat(take(w,1)));
+      if(g[w].length>=2)moves.push(take(v,3).concat(take(w,2)));
+    });
+  });
+  /* 四带二 / 四带两对 */
+  vals.forEach(function(v){
+    if(g[v].length!==4)return;
+    var others=vals.filter(function(w){return w!==v;});
+    combos(others,2).forEach(function(p){moves.push(take(v,4).concat(take(p[0],1),take(p[1],1)));});
+    var pairOthers=others.filter(function(w){return g[w].length>=2;});
+    combos(pairOthers,2).forEach(function(p){moves.push(take(v,4).concat(take(p[0],2),take(p[1],2)));});
+  });
+  /* 顺子 */
+  for(var len=5;len<=12;len++)for(var st=3;st+len-1<=14;st++){
+    var ok=true,cards=[];
+    for(var v2=st;v2<st+len;v2++){if(!g[v2]){ok=false;break;}cards.push(g[v2][0]);}
+    if(ok)moves.push(cards);
+  }
+  /* 连对 */
+  for(var pl=3;pl<=10;pl++)for(var ps=3;ps+pl-1<=14;ps++){
+    var ok2=true,cards2=[];
+    for(var v3=ps;v3<ps+pl;v3++){if(!g[v3]||g[v3].length<2){ok2=false;break;}cards2=cards2.concat(take(v3,2));}
+    if(ok2)moves.push(cards2);
+  }
+  /* 飞机（不带/带单/带对） */
+  for(var k=2;k<=6;k++)for(var fs=3;fs+k-1<=14;fs++){
+    var seq=[],ok3=true;
+    for(var v4=fs;v4<fs+k;v4++){if(!g[v4]||g[v4].length<3){ok3=false;break;}seq.push(v4);}
+    if(!ok3)continue;
+    var base=[];seq.forEach(function(v){base=base.concat(take(v,3));});
+    moves.push(base.slice());
+    var wingSingles=vals.filter(function(w){return seq.indexOf(w)<0||g[w].length>3;});
+    combos(wingSingles,k,160).forEach(function(pick){
+      var cs=base.slice();
+      pick.forEach(function(w){cs.push(g[w][seq.indexOf(w)>=0?3:0]);});
+      moves.push(cs);
+    });
+    var wingPairs=vals.filter(function(w){return seq.indexOf(w)<0&&g[w].length>=2;});
+    combos(wingPairs,k,160).forEach(function(pick){
+      var cs=base.slice();
+      pick.forEach(function(w){cs=cs.concat(take(w,2));});
+      moves.push(cs);
+    });
+  }
+  /* 去重（按点数多重集）并附评估 */
+  var seen={},out=[];
+  moves.forEach(function(cs){
+    var key=cs.map(function(c){return c.v;}).sort(function(a,b){return a-b;}).join(",");
+    if(seen[key])return;seen[key]=1;
+    var ev=evaluate(cs);
+    if(ev)out.push({cards:sortHand(cs),ev:ev});
+  });
+  return out;
+}
+function breakPenalty(hand,moveCards){
+  var g=groupByRank(hand),used=countsOf(moveCards),pen=0;
+  Object.keys(used).forEach(function(v){
+    v=Number(v);
+    if(g[v]&&g[v].length===4&&used[v]<4)pen+=26;          /* 拆炸弹 */
+    else if(g[v]&&g[v].length===3&&used[v]<3)pen+=7;       /* 拆三张 */
+    else if(g[v]&&g[v].length===2&&used[v]===1)pen+=3.5;   /* 拆对子 */
+    if(v===17)pen+=9;else if(v===16)pen+=6;else if(v===15)pen+=4;
+  });
+  return pen;
+}
+function moveCost(hand,mv,leading){
+  var ev=mv.ev,cost=ev.main*1.6+breakPenalty(hand,mv.cards);
+  if(ev.type==="bomb")cost+=42;
+  if(ev.type==="rocket")cost+=70;
+  if(leading){
+    cost-=mv.cards.length*2.6;                              /* 领出多甩牌 */
+    if(["plane","plane_single","plane_pair","straight","pair_straight"].indexOf(ev.type)>=0)cost-=7;
+    if(ev.type==="single"&&ev.main>=15)cost+=8;
+  }else{
+    cost+=mv.cards.length*0.35;
+  }
+  if(mv.cards.length===hand.length)cost-=1000;              /* 一把出完 */
+  return cost;
+}
+function sortedMoves(hand,target){
+  var list=genMoves(hand);
+  if(target)list=list.filter(function(mv){return canBeat(mv.ev,target);});
+  var leading=!target;
+  list.forEach(function(mv){mv.cost=moveCost(hand,mv,leading);});
+  list.sort(function(a,b){return a.cost-b.cost;});
+  return list;
+}
+function handStrength(hand){
+  var g=groupByRank(hand),s=0;
+  if(g[16]&&g[17])s+=7;
+  Object.keys(g).forEach(function(v){
+    v=Number(v);var c=g[v].length;
+    if(c===4)s+=5;
+    if(v===17)s+=2.2;else if(v===16)s+=1.6;else if(v===15)s+=1.1*c;else if(v===14)s+=0.45*c;
+    if(c===3)s+=0.8;
+  });
+  var moves=genMoves(hand);
+  var bestLen=0;moves.forEach(function(mv){if(mv.cards.length>bestLen&&mv.ev.type!=="bomb")bestLen=mv.cards.length;});
+  s+=bestLen*0.35;
+  return s; /* 约 0~18 */
+}
+
+/* ================= AI ================= */
+var PERSONALITIES=[
+  {id:"tiexue",name:"铁血地主",avatar:"🦁",desc:"敢叫敢炸，气势压人",aggro:1.35,bidBias:1.6,doubleBias:0.35,emotes:["这把我说了算！","炸的就是你！","地主之位，非我莫属"]},
+  {id:"laomou",name:"老谋深算",avatar:"🦉",desc:"稳扎稳打，后发制人",aggro:0.75,bidBias:-0.8,doubleBias:-0.25,emotes:["不急，慢慢来","这步棋，我算过了","留一手，总是好的"]},
+  {id:"doudou",name:"欢乐豆豆",avatar:"🐸",desc:"快乐源泉，牌风飘逸",aggro:1.0,bidBias:0.4,doubleBias:0.1,emotes:["哈哈，快乐就完事了","哎呀，手滑啦","豆豆来咯~"]}
+];
+var AI_LEVELS={1:"初级",2:"中级",3:"高级"};
+function aiBid(hand,curBid,level,pers){
+  var s=handStrength(hand)+pers.bidBias+(level===1?(Math.random()*4-1.5):0);
+  var want=0;
+  if(s>=12.5)want=3;else if(s>=9.5)want=2;else if(s>=7)want=1;
+  if(pers.id==="doudou"&&Math.random()<0.16)want=Math.min(3,curBid+1);
+  if(level===1&&Math.random()<0.25)want=Math.max(0,want-1);
+  return want>curBid?want:0;
+}
+function aiDouble(hand,isLandlord,level,pers){
+  var s=handStrength(hand)+(isLandlord?1.2:0)+pers.doubleBias*4;
+  var p=s>=11?0.9:s>=9?0.6:s>=7.5?0.32:0.1;
+  if(level===1)p*=0.6;
+  return Math.random()<p;
+}
+/* ctx:{target,winnerSeat,mySeat,landlordSeat,handCounts,level,pers} 返回 move 或 null(不出) */
+function aiChoose(hand,ctx){
+  var moves=sortedMoves(hand,ctx.target);
+  if(!moves.length)return null;
+  var level=ctx.level,pers=ctx.pers;
+  var finish=moves.filter(function(mv){return mv.cards.length===hand.length;});
+  if(finish.length)return finish[0];
+  if(!ctx.target){ /* 领出 */
+    if(level===1&&Math.random()<0.3)return moves[Math.floor(Math.random()*Math.min(6,moves.length))];
+    if(pers.id==="doudou"&&Math.random()<0.18)return moves[Math.floor(Math.random()*Math.min(8,moves.length))];
+    var lead=moves[0];
+    if(level>=3){
+      /* 高级：下家只剩1张时不领单张小牌 */
+      var nextSeat=(ctx.mySeat+1)%3;
+      if(ctx.handCounts[nextSeat]===1&&lead.ev.type==="single"){
+        var alt=moves.filter(function(mv){return mv.ev.type!=="single"&&mv.ev.type!=="bomb"&&mv.ev.type!=="rocket";});
+        if(alt.length)lead=alt[0];
+        else if(lead.ev.main<14){var big=moves.filter(function(mv){return mv.ev.type==="single";}).pop();if(big)lead=big;}
+      }
+    }
+    return lead;
+  }
+  /* 跟牌 */
+  var teammateWinning=(ctx.winnerSeat!==ctx.mySeat)&&((ctx.winnerSeat===ctx.landlordSeat)===(ctx.mySeat===ctx.landlordSeat));
+  var winnerCards=ctx.handCounts[ctx.winnerSeat];
+  var nonBomb=moves.filter(function(mv){return mv.ev.type!=="bomb"&&mv.ev.type!=="rocket";});
+  var bombs=moves.filter(function(mv){return mv.ev.type==="bomb"||mv.ev.type==="rocket";});
+  if(level===1){
+    if(Math.random()<0.22)return null;
+    var pool=moves.slice(0,Math.min(5,moves.length));
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+  if(teammateWinning){
+    if(winnerCards<=6)return null;                            /* 队友占上风，让路 */
+    if(pers.id==="laomou"&&Math.random()<0.92)return null;
+    if(Math.random()<0.82)return null;
+  }
+  if(nonBomb.length){
+    var pick=nonBomb[0];
+    /* 对手剩1张且当前是单张：尽量顶大牌 */
+    if(level>=3&&ctx.target.type==="single"&&winnerCards===1&&!teammateWinning){
+      var singles=nonBomb.filter(function(mv){return mv.ev.type==="single";});
+      if(singles.length)pick=singles[singles.length-1];
+    }
+    /* 牌太贵且局势不急：放一手（老谋深算更爱放） */
+    var urgency=(winnerCards<=3&&!teammateWinning)?1:0;
+    if(!urgency&&pick.cost>34*pers.aggro&&hand.length>5)return null;
+    return pick;
+  }
+  /* 只剩炸弹能压 */
+  if(bombs.length){
+    var shouldBomb=false;
+    if(winnerCards<=2&&!teammateWinning)shouldBomb=true;
+    else if(hand.length<=6&&Math.random()<0.55*pers.aggro)shouldBomb=true;
+    else if(pers.id==="tiexue"&&Math.random()<0.3)shouldBomb=true;
+    else if(level===2&&Math.random()<0.12*pers.aggro)shouldBomb=true;
+    if(shouldBomb)return bombs[0];
+  }
+  return null;
+}
+/* 自测：AI 三方完整模拟一局，验证牌型/出牌/结算链路 */
+function simulateGame(){
+  var deck=shuffle(makeDeck());
+  var hands=[sortHand(deck.slice(0,17)),sortHand(deck.slice(17,34)),sortHand(deck.slice(34,51))];
+  var bottom=deck.slice(51,54);
+  var landlord=Math.floor(Math.random()*3);
+  hands[landlord]=sortHand(hands[landlord].concat(bottom));
+  var pers=shuffle(PERSONALITIES.slice()).slice(0,2);
+  var persOf=[PERSONALITIES[0],pers[0],pers[1]];
+  var turn=landlord,target=null,winnerSeat=landlord,passes=0,bombs=0,plays=[0,0,0],steps=0;
+  while(steps<400){
+    steps++;
+    var hand=hands[turn];
+    var mv=aiChoose(hand,{target:target,winnerSeat:winnerSeat,mySeat:turn,landlordSeat:landlord,
+      handCounts:hands.map(function(h){return h.length;}),level:2,pers:persOf[turn]});
+    if(!target&&!mv)throw new Error("领出无牌可出");
+    if(mv){
+      if(target&&!canBeat(mv.ev,target))throw new Error("非法压牌 "+mv.ev.label);
+      var ids={};mv.cards.forEach(function(c){ids[c.id]=1;});
+      hands[turn]=hand.filter(function(c){return !ids[c.id];});
+      if(mv.ev.type==="bomb"||mv.ev.type==="rocket")bombs++;
+      plays[turn]++;target=mv.ev;winnerSeat=turn;passes=0;
+      if(hands[turn].length===0){
+        var landlordWin=turn===landlord;
+        var spring=landlordWin&&plays.every(function(p,i){return i===landlord||p===0;});
+        var anti=!landlordWin&&plays[landlord]===1;
+        return{ok:true,steps:steps,winner:turn,landlord:landlord,landlordWin:landlordWin,
+          bombs:bombs,spring:spring,antiSpring:anti,plays:plays,
+          multiplier:Math.pow(2,bombs)*((spring||anti)?2:1)};
+      }
+    }else{
+      passes++;
+      if(passes>=2){target=null;turn=winnerSeat;passes=0;continue;}
+    }
+    turn=(turn+1)%3;
+  }
+  throw new Error("模拟超步数未结束");
+}
+function runSelfTest(){
+  var C=function(v,s){return{id:v*10+(s||0),v:v,suit:s||0};};
+  var cases=[
+    [[C(16),C(17)],"rocket"],[[C(9),C(9,1),C(9,2),C(9,3)],"bomb"],
+    [[C(3),C(4),C(5),C(6),C(7)],"straight"],
+    [[C(3),C(3,1),C(4),C(4,1),C(5),C(5,1)],"pair_straight"],
+    [[C(3),C(3,1),C(3,2),C(4),C(4,1),C(4,2),C(9),C(13)],"plane_single"],
+    [[C(3),C(3,1),C(3,2),C(4),C(4,1),C(4,2),C(9),C(9,1),C(13),C(13,1)],"plane_pair"],
+    [[C(3),C(3,1),C(3,2),C(4),C(4,1),C(4,2)],"plane"],
+    [[C(8),C(8,1),C(8,2),C(8,3),C(3),C(14)],"four_two_single"],
+    [[C(8),C(8,1),C(8,2),C(8,3),C(3),C(3,1),C(14),C(14,1)],"four_two_pair"],
+    [[C(12),C(12,1),C(12,2),C(5)],"trio_single"],
+    [[C(12),C(12,1),C(12,2),C(5),C(5,1)],"trio_pair"],
+    [[C(15),C(15,1)],"pair"],[[C(17)],"single"]
+  ];
+  var typeResults=cases.map(function(cs){
+    var ev=evaluate(cs[0]);return{expect:cs[1],got:ev?ev.type:null,pass:!!ev&&ev.type===cs[1]};
+  });
+  var sims=[];for(var i=0;i<5;i++)sims.push(simulateGame());
+  return{types:typeResults,typesPass:typeResults.every(function(r){return r.pass;}),
+    sims:sims,allOk:typeResults.every(function(r){return r.pass;})&&sims.every(function(s){return s.ok;})};
+}
+/* ================= 大厅 ================= */
+var ROOMS={
+  junior:{key:"junior",name:"初级场",icon:"🌱",base:1,entry:100,cap:1,cls:"r1",desc:"轻松热身"},
+  middle:{key:"middle",name:"中级场",icon:"🏙️",base:10,entry:1000,cap:2,cls:"r2",desc:"小试牛刀"},
+  senior:{key:"senior",name:"高级场",icon:"👑",base:50,entry:5000,cap:3,cls:"r3",desc:"高手对决"}
+};
+var DAILY_TASKS=[
+  {id:"play1",icon:"🃏",name:"完成 1 局对局",goal:1,event:"game",reward:{coins:500}},
+  {id:"win1",icon:"🏆",name:"赢下 1 局",goal:1,event:"win",reward:{coins:800,diamonds:2}},
+  {id:"bomb1",icon:"💣",name:"打出 1 次炸弹/王炸",goal:1,event:"bomb",reward:{coins:600}},
+  {id:"landlord1",icon:"👑",name:"当 1 次地主",goal:1,event:"landlord",reward:{coins:500}},
+  {id:"play3",icon:"🎯",name:"完成 3 局对局",goal:3,event:"game",reward:{coins:1500,diamonds:3}},
+  {id:"double1",icon:"✖️",name:"加倍 1 次",goal:1,event:"double",reward:{coins:400}}
+];
+var ACHIEVEMENTS=[
+  {id:"first_win",icon:"🥇",name:"首胜",desc:"赢下第 1 局",stat:"wins",goal:1,reward:{coins:1000,diamonds:5}},
+  {id:"wins10",icon:"🏅",name:"常胜将军",desc:"累计获胜 10 局",stat:"wins",goal:10,reward:{coins:5000,diamonds:15}},
+  {id:"wins50",icon:"👑",name:"斗地主之王",desc:"累计获胜 50 局",stat:"wins",goal:50,reward:{coins:30000,diamonds:60}},
+  {id:"bombs5",icon:"💣",name:"爆破专家",desc:"累计打出 5 次炸弹/王炸",stat:"bombs",goal:5,reward:{coins:3000,diamonds:10}},
+  {id:"bombs20",icon:"🧨",name:"火力全开",desc:"累计打出 20 次炸弹/王炸",stat:"bombs",goal:20,reward:{coins:15000,diamonds:30}},
+  {id:"spring1",icon:"🌸",name:"春天来了",desc:"打出 1 次春天/反春天",stat:"springs",goal:1,reward:{coins:5000,diamonds:20}},
+  {id:"games30",icon:"🎴",name:"牌桌常客",desc:"累计完成 30 局",stat:"games",goal:30,reward:{coins:8000,diamonds:20}},
+  {id:"streak5",icon:"🔥",name:"势不可挡",desc:"达成 5 连胜",stat:"bestStreak",goal:5,reward:{coins:10000,diamonds:25}}
+];
+var SHOP=[
+  {id:"coins_small",icon:"🪙",name:"金币包",desc:"+10,000 金币",price:10,kind:"coins",amount:10000},
+  {id:"coins_big",icon:"💰",name:"金币大包",desc:"+60,000 金币",price:45,kind:"coins",amount:60000},
+  {id:"counter",icon:"🧮",name:"记牌器",desc:"对局中显示各点数剩余张数（本局内有效）",price:40,kind:"item"},
+  {id:"back_emerald",icon:"🟢",name:"翡翠牌背",desc:"换上清新的翡翠绿牌背",price:30,kind:"cardback",value:"emerald"},
+  {id:"back_royal",icon:"🟣",name:"皇家牌背",desc:"尊贵的皇家紫牌背",price:60,kind:"cardback",value:"royal"},
+  {id:"back_flame",icon:"🔴",name:"烈焰牌背",desc:"气势拉满的烈焰红牌背",price:60,kind:"cardback",value:"flame"}
+];
+function rewardText(r){
+  var parts=[];
+  if(r.coins)parts.push("🪙"+fmt(r.coins));
+  if(r.diamonds)parts.push("💎"+r.diamonds);
+  return parts.join(" ");
+}
+function grantReward(r){
+  if(r.coins)S.coins+=r.coins;
+  if(r.diamonds)S.diamonds+=r.diamonds;
+  save();sfx("coin");
+}
+function bumpDaily(event){
+  if(S.daily.date!==todayStr())S.daily={date:todayStr(),claimedWelfare:false,progress:{},claimed:{}};
+  S.daily.progress[event]=(S.daily.progress[event]||0)+1;
+}
+function claimableCount(){
+  var n=0;
+  DAILY_TASKS.forEach(function(t){
+    if(!S.daily.claimed[t.id]&&(S.daily.progress[t.event]||0)>=t.goal)n++;
+  });
+  ACHIEVEMENTS.forEach(function(a){
+    if(!S.achievementsClaimed[a.id]&&(S.stats[a.stat]||0)>=a.goal)n++;
+  });
+  if(!S.daily.claimedWelfare)n++;
+  return n;
+}
+function renderLobby(){
+  var lv=levelOf(),expIn=S.exp%100;
+  var roomsHtml=Object.keys(ROOMS).map(function(k){
+    var r=ROOMS[k],locked=S.coins<r.entry;
+    return '<div class="room '+r.cls+'">'+
+      '<div class="ricon">'+r.icon+'</div><h2>'+r.name+'</h2>'+
+      '<div class="rmeta">'+r.desc+'<br>底分 <b>'+r.base+'</b> · 入场 <b>'+fmt(r.entry)+'</b> 金币<br>AI 难度 '+AI_LEVELS[Math.min(S.settings.aiLevel,r.cap)]+'</div>'+
+      (locked
+        ? '<button class="enter" disabled>需要 '+fmt(r.entry)+' 金币</button>'
+        : '<button class="enter" onclick="enterRoom(\''+k+'\')">⚡ 快速开始</button>')+
+      '</div>';
+  }).join("");
+  var diffHtml=[1,2,3].map(function(l){
+    return '<button class="diff-btn'+(S.settings.aiLevel===l?" on":"")+'" onclick="setAiLevel('+l+')">'+AI_LEVELS[l]+'</button>';
+  }).join("");
+  var claims=claimableCount();
+  $("lobby").innerHTML=
+    '<div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>'+
+    '<div class="lobby-shell">'+
+      '<nav class="left-rail"><div class="rail-title">小怡斗地主</div>'+
+        '<button class="rail-btn" onclick="goLandscape()"><span class="ni">📱</span>横屏</button>'+
+        '<button class="rail-btn" onclick="openTasks()"><span class="ni">🎯</span>任务成就'+(claims>0?'<span class="dot"></span>':"")+'</button>'+
+        '<button class="rail-btn" onclick="openRules()"><span class="ni">📖</span>规则帮助</button>'+
+        '<button class="rail-btn" onclick="openShop()"><span class="ni">🛒</span>商城</button>'+
+        '<button class="rail-btn" onclick="openRecords()"><span class="ni">🏆</span>战绩</button>'+
+      '</nav>'+
+      '<main class="lobby-main">'+
+        '<div class="hero"><h1>小怡<span class="accent">斗地主</span></h1>'+
+        '<div><span class="sub">经典玩法 · 好运常在</span></div></div>'+
+        '<div class="diff-row"><span class="lbl">🤖 AI 难度</span>'+diffHtml+'</div>'+
+        '<div class="rooms">'+roomsHtml+'</div>'+
+        '<div class="lobby-foot">无存档版 · 打开即新档（金币 1,000 · 钻石 0）· 刷新恢复新档 · 娱乐金币无真钱充值</div>'+
+      '</main>'+
+      '<aside class="right-panel">'+
+        '<button class="ava-big" onclick="openRename()" title="点击改名">'+S.avatar+'</button>'+
+        '<div class="pname2">'+esc(S.name)+'</div>'+
+        '<div class="lvline"><span class="lv-badge">Lv.'+lv+'</span><span class="expbar"><i style="width:'+expIn+'%"></i></span><small style="font-weight:700;color:#6b7f8f">'+expIn+'/100</small></div>'+
+        '<span class="pill">🪙 '+fmt(S.coins)+'<span class="plus" onclick="openShop()">+</span></span>'+
+        '<span class="pill">💎 '+fmt(S.diamonds)+'</span>'+
+        '<button class="music-btn" onclick="toggleMusic()">'+(S.settings.music?"🎵":"⏸️")+' 辞九门回忆<br><small>'+(S.settings.music?"播放中 · 点击暂停":"已暂停 · 点击播放")+'</small></button>'+
+        '<button class="welfare-btn" onclick="openWelfare()">🎁 每日福利'+(!S.daily.claimedWelfare?'<span class="dot"></span>':"")+'</button>'+
+        '<button class="settings-btn" onclick="openSettings()">⚙️ 设置</button>'+
+      '</aside>'+
+    '</div>';
+}
+function setAiLevel(l){S.settings.aiLevel=l;save();sfx("click");renderLobby();
+  toast("AI 难度："+AI_LEVELS[l]+"（初级场封顶初级、中级场封顶中级）");}
+function toggleMusic(){
+  S.settings.music=!S.settings.music;save();
+  if(S.settings.music){audioCtx();startMusic();toast("🎵 辞九门回忆 · 播放中");}else{stopMusic();toast("⏸️ 辞九门回忆 · 已暂停");}
+  renderLobby();
+}
+function goLandscape(){
+  sfx("click");
+  var el=document.documentElement;
+  function lock(){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(function(){});}catch(e){}}
+  if(el.requestFullscreen){el.requestFullscreen().then(lock).catch(function(){toast("请将手机横过来游玩 📱↔️");});}
+  else{lock();toast("请将手机横过来游玩 📱↔️");}
+}
+function quickStart(){
+  sfx("click");
+  var order=["senior","middle","junior"];
+  for(var i=0;i<order.length;i++)if(S.coins>=ROOMS[order[i]].entry){enterRoom(order[i]);return;}
+  toast("金币不足，先领每日福利吧 🎁");openWelfare();
+}
+function enterRoom(key){
+  var r=ROOMS[key];
+  if(S.coins<r.entry){
+    sfx("error");toast(r.name+"需要 "+fmt(r.entry)+" 金币入场");
+    if(S.coins<100)openWelfare();else openShop();
+    return;
+  }
+  sfx("deal");startGame(r);
+}
+
+/* ================= 弹窗 ================= */
+function openModal(html){
+  $("modal-root").innerHTML='<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="panel">'+html+'</div></div>';
+}
+function closeModal(){$("modal-root").innerHTML="";if(G)G.paused=false;if(!$("lobby").classList.contains("hidden"))renderLobby();}
+function panelHead(title,sub){
+  return '<h2>'+title+'<button class="close-x" onclick="closeModal()">✕</button></h2>'+(sub?'<div class="psub">'+sub+'</div>':"");
+}
+var confirmCb=null;
+function openConfirm(title,body,okText,cb){
+  confirmCb=cb;
+  openModal(panelHead(title)+'<div class="rules-txt">'+body+'</div>'+
+    '<div class="btn-pair"><button class="ghost-btn" onclick="closeModal()">取消</button>'+
+    '<button class="big-btn" onclick="doConfirm()">'+okText+'</button></div>');
+}
+function doConfirm(){var cb=confirmCb;confirmCb=null;closeModal();if(cb)cb();}
+
+function openWelfare(){
+  sfx("click");
+  var claimed=S.daily.claimedWelfare,broke=S.coins<100;
+  openModal(panelHead("🎁 每日福利","每打开一次页面可领取一次")+
+    '<div class="row-item"><span class="ri">🧧</span><div class="rt"><b>每日礼包</b><small>🪙2,000 金币 + 💎10 钻石</small></div>'+
+    (claimed?'<button class="claim-btn done" disabled>已领取</button>'
+            :'<button class="claim-btn" onclick="claimWelfare()">领取</button>')+'</div>'+
+    (broke?'<div class="row-item"><span class="ri">🆘</span><div class="rt"><b>破产补助</b><small>金币不足 100 时可领 🪙2,000 东山再起</small></div>'+
+      '<button class="claim-btn" onclick="claimBroke()">领取</button></div>':"")+
+    '<div class="rules-txt" style="margin-top:10px">完成每日任务、赢下对局也能获得金币和钻石，商城里还能用钻石兑换金币包。</div>');
+}
+function claimWelfare(){
+  if(S.daily.claimedWelfare)return;
+  S.daily.claimedWelfare=true;grantReward({coins:2000,diamonds:10});
+  toast("🎁 领取成功：🪙2,000 + 💎10");openWelfare();renderLobby();
+}
+function claimBroke(){
+  if(S.coins>=100)return;
+  grantReward({coins:2000});toast("🆘 破产补助到账：🪙2,000");openWelfare();renderLobby();
+}
+function openTasks(){
+  sfx("click");
+  var daily=DAILY_TASKS.map(function(t){
+    var cur=Math.min(S.daily.progress[t.event]||0,t.goal),done=cur>=t.goal,claimed=S.daily.claimed[t.id];
+    return '<div class="row-item"><span class="ri">'+t.icon+'</span><div class="rt"><b>'+t.name+'</b>'+
+      '<small>奖励 '+rewardText(t.reward)+' · 进度 '+cur+'/'+t.goal+'</small>'+
+      '<div class="prog"><i style="width:'+(cur/t.goal*100)+'%"></i></div></div>'+
+      (claimed?'<button class="claim-btn done" disabled>已领取</button>'
+        :'<button class="claim-btn" '+(done?'onclick="claimTask(\''+t.id+'\')"':"disabled")+'>'+(done?"领取":"未完成")+'</button>')+'</div>';
+  }).join("");
+  var ach=ACHIEVEMENTS.map(function(a){
+    var cur=Math.min(S.stats[a.stat]||0,a.goal),done=cur>=a.goal,claimed=S.achievementsClaimed[a.id];
+    return '<div class="row-item"><span class="ri">'+a.icon+'</span><div class="rt"><b>'+a.name+'</b>'+
+      '<small>'+a.desc+' · 奖励 '+rewardText(a.reward)+' · '+cur+'/'+a.goal+'</small>'+
+      '<div class="prog"><i style="width:'+(cur/a.goal*100)+'%"></i></div></div>'+
+      (claimed?'<button class="claim-btn done" disabled>已领取</button>'
+        :'<button class="claim-btn" '+(done?'onclick="claimAch(\''+a.id+'\')"':"disabled")+'>'+(done?"领取":"未达成")+'</button>')+'</div>';
+  }).join("");
+  openModal(panelHead("🎯 任务成就","本局内累计，刷新页面重置")+
+    '<h3 style="margin:6px 0 2px">📅 每日任务</h3>'+daily+
+    '<h3 style="margin:16px 0 2px">🏅 成就</h3>'+ach);
+}
+function claimTask(id){
+  var t=DAILY_TASKS.filter(function(x){return x.id===id;})[0];
+  if(!t||S.daily.claimed[id]||(S.daily.progress[t.event]||0)<t.goal)return;
+  S.daily.claimed[id]=true;grantReward(t.reward);toast("🎉 奖励到账："+rewardText(t.reward));
+  openTasks();renderLobby();
+}
+function claimAch(id){
+  var a=ACHIEVEMENTS.filter(function(x){return x.id===id;})[0];
+  if(!a||S.achievementsClaimed[id]||(S.stats[a.stat]||0)<a.goal)return;
+  S.achievementsClaimed[id]=true;grantReward(a.reward);toast("🏅 成就「"+a.name+"」奖励："+rewardText(a.reward));
+  openTasks();renderLobby();
+}
+function openShop(){
+  sfx("click");
+  var items=SHOP.map(function(it){
+    var btn;
+    if(it.kind==="cardback"){
+      if(S.equippedCardback===it.value)btn='<button class="claim-btn done" disabled>使用中</button>';
+      else if(S.owned[it.id])btn='<button class="claim-btn" onclick="equipBack(\''+it.id+'\',\''+it.value+'\')">换上</button>';
+      else btn='<button class="claim-btn" onclick="buyItem(\''+it.id+'\')">💎'+it.price+'</button>';
+    }else if(it.kind==="item"&&S.owned[it.id]){
+      btn='<button class="claim-btn done" disabled>已拥有</button>';
+    }else{
+      btn='<button class="claim-btn" onclick="buyItem(\''+it.id+'\')">💎'+it.price+'</button>';
+    }
+    return '<div class="row-item"><span class="ri">'+it.icon+'</span><div class="rt"><b>'+it.name+'</b><small>'+it.desc+'</small></div>'+btn+'</div>';
+  }).join("");
+  var classicBtn=S.equippedCardback==="classic"
+    ?'<button class="claim-btn done" disabled>使用中</button>'
+    :'<button class="claim-btn" onclick="equipBack(\'\',\'classic\')">换上</button>';
+  openModal(panelHead("🛒 商城","当前 💎"+fmt(S.diamonds)+" · 🪙"+fmt(S.coins)+"（娱乐道具，无真钱充值）")+
+    items+
+    '<div class="row-item"><span class="ri">🔵</span><div class="rt"><b>经典蓝牌背</b><small>默认牌背，免费换回</small></div>'+classicBtn+'</div>');
+}
+function buyItem(id){
+  var it=SHOP.filter(function(x){return x.id===id;})[0];if(!it)return;
+  if(S.diamonds<it.price){sfx("error");toast("💎 钻石不足，赢对局和做任务可以获得钻石");return;}
+  S.diamonds-=it.price;
+  if(it.kind==="coins"){S.coins+=it.amount;toast("🪙 +"+fmt(it.amount)+" 金币到账");}
+  else if(it.kind==="item"){S.owned[it.id]=true;toast("🧮 记牌器已解锁，对局中可开启");}
+  else if(it.kind==="cardback"){S.owned[it.id]=true;S.equippedCardback=it.value;document.body.dataset.cardback=it.value;toast("🎴 已换上「"+it.name+"」");}
+  save();sfx("coin");openShop();renderLobby();
+}
+function equipBack(id,value){
+  S.equippedCardback=value;document.body.dataset.cardback=value;save();sfx("click");
+  toast("🎴 牌背已更换");openShop();
+}
+function openRecords(){
+  sfx("click");
+  var st=S.stats,rate=st.games?Math.round(st.wins/st.games*100):0;
+  var hist=S.history.length?S.history.map(function(h){
+    return '<div class="hist-row"><span class="res '+(h.win?"win":"lose")+'">'+(h.win?"胜":"负")+'</span>'+
+      '<span class="hmeta">'+h.date+' · '+h.room+' · '+h.role+' · '+h.mult+'倍</span>'+
+      '<span class="hdelta '+(h.delta>=0?"pos":"neg")+'">'+(h.delta>=0?"+":"")+fmt(h.delta)+' 🪙</span></div>';
+  }).join(""):'<div class="rules-txt">还没有对局记录，去牌桌上大杀四方吧 🃏</div>';
+  openModal(panelHead("🏆 战绩","Lv."+levelOf()+" · 经验 "+S.exp)+
+    '<div class="stat-grid">'+
+    '<div class="stat-cell"><b>'+st.games+'</b><small>总对局</small></div>'+
+    '<div class="stat-cell"><b>'+rate+'%</b><small>胜率（'+st.wins+'胜）</small></div>'+
+    '<div class="stat-cell"><b>'+st.bestStreak+'</b><small>最高连胜</small></div>'+
+    '<div class="stat-cell"><b>'+st.landlordGames+'</b><small>当地主（胜'+st.landlordWins+'）</small></div>'+
+    '<div class="stat-cell"><b>'+st.bombs+'</b><small>炸弹/王炸</small></div>'+
+    '<div class="stat-cell"><b>'+fmt(st.biggestWin)+'</b><small>单局最高赢金</small></div>'+
+    '</div><h3 style="margin:14px 0 2px">🕘 最近对局</h3>'+hist);
+}
+function openRules(){
+  sfx("click");
+  openModal(panelHead("📖 规则帮助","经典斗地主规则")+
+  '<div class="rules-txt">'+
+  '<p><b>发牌</b>：54 张牌，三人各 17 张，留 3 张底牌。轮流叫分（1/2/3 分或不叫），叫分最高者为地主并拿走底牌（共 20 张），随后三人各自选择是否<b>加倍</b>，地主先出牌。地主先出完则地主胜，任一农民先出完则农民胜。</p>'+
+  '<table>'+
+  '<tr><td>单张 / 对子</td><td>任意一张 / 两张相同点数</td></tr>'+
+  '<tr><td>三张</td><td>三张相同点数</td></tr>'+
+  '<tr><td>三带一 / 三带二</td><td>三张 + 一张单牌 / 一对</td></tr>'+
+  '<tr><td>顺子</td><td>5 张以上连续单牌（3~A，不含 2 和王）</td></tr>'+
+  '<tr><td>连对</td><td>3 对以上连续对子（3~A）</td></tr>'+
+  '<tr><td>飞机</td><td>2 组以上连续三张，可不带、带等量单牌或等量对子</td></tr>'+
+  '<tr><td>四带二</td><td>四张 + 两张单牌，或四张 + 两对</td></tr>'+
+  '<tr><td>炸弹</td><td>四张相同点数，可压任意非炸弹牌型</td></tr>'+
+  '<tr><td>王炸</td><td>大小王，最大牌型</td></tr>'+
+  '</table>'+
+  '<p><b>大小</b>：大王 &gt; 小王 &gt; 2 &gt; A &gt; K &gt; … &gt; 3。同牌型同张数比决定点数；炸弹、王炸可跨牌型压制。</p>'+
+  '<p><b>计分</b>：结算 = 底分 × 叫分 × 倍数 × 加倍。每个炸弹/王炸使倍数 ×2；<b>春天</b>（地主胜且农民一张未出）或<b>反春天</b>（农民胜且地主只出过第一手）倍数再 ×2。地主与两名农民分别结算，加倍者与地主的加倍叠加计算。获胜额外奖励经验。</p>'+
+  '<p><b>AI</b>：可选初/中/高级难度，但受场次封顶（初级场最高初级 AI，中级场最高中级，高级场可用高级）。每局随机抽取两位性格各异的对手：🦁铁血地主、🦉老谋深算、🐸欢乐豆豆。</p>'+
+  '<p>金币为本地娱乐币，无真钱充值；本版无存档：每次打开都是新档（金币 1,000、钻石 0、无战绩），刷新页面即重置。</p>'+
+  '</div>');
+}
+function openSettings(){
+  sfx("click");
+  var st=S.settings;
+  openModal(panelHead("⚙️ 设置")+
+    '<div class="set-row"><span class="grow">🎵 背景音乐</span><button class="switch'+(st.music?" on":"")+'" onclick="setToggle(\'music\')"></button></div>'+
+    '<div class="set-row"><span class="grow">🔊 音效</span><button class="switch'+(st.sound?" on":"")+'" onclick="setToggle(\'sound\')"></button></div>'+
+    '<div class="set-row"><span class="grow">🤖 AI 难度</span><span class="seg">'+
+      [1,2,3].map(function(l){return '<button class="'+(st.aiLevel===l?"on":"")+'" onclick="setAiLevelInSettings('+l+')">'+AI_LEVELS[l]+'</button>';}).join("")+'</span></div>'+
+    '<div class="set-row"><span class="grow">⏩ AI 出牌速度</span><span class="seg">'+
+      [[1,"慢"],[2,"正常"],[3,"快"]].map(function(p){return '<button class="'+(st.speed===p[0]?"on":"")+'" onclick="setSpeed('+p[0]+')">'+p[1]+'</button>';}).join("")+'</span></div>'+
+    '<div class="set-row"><span class="grow">✏️ 修改昵称头像</span><button class="claim-btn" onclick="openRename()">修改</button></div>'+
+    '<button class="ghost-btn" style="color:#c62828" onclick="resetSave()">🗑️ 重置为新档</button>');
+}
+function setToggle(key){
+  S.settings[key]=!S.settings[key];save();
+  if(key==="music"){if(S.settings.music){audioCtx();startMusic();}else stopMusic();}
+  sfx("click");openSettings();renderLobby();
+}
+function setAiLevelInSettings(l){S.settings.aiLevel=l;save();sfx("click");openSettings();renderLobby();}
+function setSpeed(v){S.settings.speed=v;save();sfx("click");openSettings();}
+function resetSave(){
+  openConfirm("🗑️ 重置本局数据","金币、钻石、等级、战绩、任务、商城物品将全部清空并恢复新档（金币 1,000、钻石 0），确定吗？","确定重置",function(){
+    S=defaultSave();save();document.body.dataset.cardback="classic";
+    renderLobby();toast("已恢复新档");
+  });
+}
+var renameAvatar=null;
+function openRename(){
+  sfx("click");renameAvatar=S.avatar;
+  var avas=["🐰","🦊","🐼","🐱","🐶","🦁","🐸","🦉","🐯","🐨","🌸","⭐"].map(function(a){
+    return '<button class="'+(a===S.avatar?"on":"")+'" data-ava="'+a+'" onclick="pickAvatar(this,\''+a+'\')">'+a+'</button>';
+  }).join("");
+  openModal(panelHead("✏️ 修改资料","给自己起个响亮的名字")+
+    '<input type="text" id="name-input" maxlength="8" value="'+esc(S.name)+'" placeholder="输入昵称（最多8字）">'+
+    '<div class="ava-pick">'+avas+'</div>'+
+    '<button class="big-btn" onclick="saveRename()">保存</button>');
+}
+function pickAvatar(btn,a){
+  renameAvatar=a;sfx("select");
+  document.querySelectorAll(".ava-pick button").forEach(function(b){b.classList.toggle("on",b===btn);});
+}
+function saveRename(){
+  var v=$("name-input").value.trim();
+  if(v)S.name=v.slice(0,8);
+  if(renameAvatar)S.avatar=renameAvatar;
+  save();closeModal();renderLobby();toast("✅ 资料已更新");
+}
+
+/* ================= 对局 ================= */
+var G=null,gameToken=0,counterPref=false;
+function aiDelay(){var base={1:1350,2:900,3:430}[S.settings.speed]||900;return base+Math.random()*350;}
+function schedule(fn,ms){
+  var tok=gameToken;
+  setTimeout(function(){
+    if(tok!==gameToken||!G)return;
+    if(G.paused){schedule(fn,300);return;}
+    fn();
+  },ms);
+}
+function seatName(seat){return seat===0?S.name:G.pers[seat].name;}
+function seatAvatar(seat){return seat===0?S.avatar:G.pers[seat].avatar;}
+function startGame(room){
+  gameToken++;
+  var picked=shuffle(PERSONALITIES.slice()).slice(0,2);
+  G={room:room,aiLevel:Math.min(S.settings.aiLevel,room.cap),
+     pers:[null,picked[0],picked[1]],phase:"bidding",selected:{},hintIdx:-1,
+     settled:false,playerBombs:0,flags:{},lock:false,paused:false,speech:{},counterOn:counterPref&&!!S.owned.counter};
+  $("lobby").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  window.scrollTo(0,0);
+  newRound();
+  toast("对手："+picked[0].avatar+picked[0].name+" · "+picked[1].avatar+picked[1].name+"（"+AI_LEVELS[G.aiLevel]+" AI）");
+}
+function newRound(){
+  var deck=shuffle(makeDeck());
+  G.hands=[sortHand(deck.slice(0,17)),sortHand(deck.slice(17,34)),sortHand(deck.slice(34,51))];
+  G.bottom=deck.slice(51,54);
+  G.phase="bidding";G.bidCur=0;G.landlord=-1;G.bidActed=0;
+  G.turn=Math.floor(Math.random()*3);
+  G.doubles=[false,false,false];G.doubleOrder=[];G.doubleIdx=0;
+  G.target=null;G.winnerSeat=-1;G.passes=0;G.playsCount=[0,0,0];
+  G.bombs=0;G.playedCards=[];G.lastAction=["","",""];G.lastPlayCards=null;
+  G.selected={};G.hintIdx=-1;G.settled=false;G.playerBombs=0;G.flags={};
+  G.bottomRevealed=false;G.lock=false;G.paused=false;G.speech={};G.counterOn=counterPref&&!!S.owned.counter;
+  renderGame();sfx("deal");
+  schedule(bidTurn,650);
+}
+function backToLobby(){
+  gameToken++;G=null;closeModal();
+  $("game").classList.add("hidden");
+  $("lobby").classList.remove("hidden");
+  renderLobby();window.scrollTo(0,0);
+}
+function exitGame(){
+  if(G&&G.phase!=="settled"){
+    G.paused=true;
+    openConfirm("🚪 离开牌桌","本局尚未结束，离开将直接结束本局且不结算，确定吗？","离开",backToLobby);
+  }else backToLobby();
+}
+function againGame(){
+  if(S.coins<G.room.entry){toast("金币不足入场，先去领福利或商城看看");backToLobby();openWelfare();return;}
+  startGame(G.room);
+}
+/* ---- 叫分 ---- */
+function bidTurn(){
+  if(!G||G.phase!=="bidding")return;
+  G.lock=false;
+  renderGame();
+  if(G.turn!==0){
+    var seat=G.turn;
+    schedule(function(){
+      var v=aiBid(G.hands[seat],G.bidCur,G.aiLevel,G.pers[seat]);
+      applyBid(seat,v);
+    },aiDelay());
+  }
+}
+function playerBid(v){if(G&&!G.lock&&G.phase==="bidding"&&G.turn===0)applyBid(0,v);}
+function applyBid(seat,v){
+  if(!G||G.lock||G.phase!=="bidding"||G.turn!==seat||G.bidActed>=3)return;
+  if(v!==0&&v<=G.bidCur)return;
+  G.lock=true;
+  if(v>G.bidCur){G.bidCur=v;G.landlord=seat;showSpeech(seat,"叫 "+v+" 分！");sfx("bid");}
+  else{showSpeech(seat,"不叫");sfx("pass");}
+  G.lastAction[seat]=v>G.bidCur||v>0?("叫 "+v+" 分"):"不叫";
+  if(v===0)G.lastAction[seat]="不叫";
+  G.bidActed++;
+  renderGame();
+  if(v===3||G.bidActed>=3){schedule(finishBidding,750);return;}
+  G.turn=(G.turn+1)%3;
+  schedule(bidTurn,420);
+}
+function finishBidding(){
+  if(!G||G.phase!=="bidding")return;
+  if(G.landlord<0||G.bidCur===0){
+    toast("无人叫地主，重新发牌 🔀");sfx("deal");
+    schedule(newRound,1300);return;
+  }
+  G.phase="doubling";G.lock=true;G.bottomRevealed=true;
+  G.hands[G.landlord]=sortHand(G.hands[G.landlord].concat(G.bottom));
+  G.flags.landlord=(G.landlord===0);
+  G.doubleOrder=[G.landlord,(G.landlord+1)%3,(G.landlord+2)%3];
+  G.doubleIdx=0;G.lastAction=["","",""];
+  showSpeech(G.landlord,"我是地主！👑");
+  renderGame();
+  schedule(doubleTurn,850);
+}
+/* ---- 加倍 ---- */
+function doubleTurn(){
+  if(!G||G.phase!=="doubling"||G.doubleIdx>=3)return;
+  G.lock=false;
+  var seat=G.doubleOrder[G.doubleIdx];
+  G.turn=seat;renderGame();
+  if(seat!==0){
+    schedule(function(){
+      applyDouble(seat,aiDouble(G.hands[seat],seat===G.landlord,G.aiLevel,G.pers[seat]));
+    },aiDelay());
+  }
+}
+function playerDouble(yes){if(G&&!G.lock&&G.phase==="doubling"&&G.doubleOrder[G.doubleIdx]===0)applyDouble(0,yes);}
+function applyDouble(seat,yes){
+  if(!G||G.lock||G.phase!=="doubling"||G.doubleOrder[G.doubleIdx]!==seat)return;
+  G.lock=true;
+  G.doubles[seat]=yes;
+  if(seat===0&&yes)G.flags.double=true;
+  G.lastAction[seat]=yes?"加倍！":"不加倍";
+  showSpeech(seat,yes?"加倍！✖️2":"不加倍");
+  sfx(yes?"bid":"pass");
+  G.doubleIdx++;renderGame();
+  if(G.doubleIdx>=3){schedule(startPlay,750);return;}
+  schedule(doubleTurn,420);
+}
+function startPlay(){
+  if(!G||G.phase!=="doubling")return;
+  G.lock=true;
+  G.phase="playing";G.turn=G.landlord;G.target=null;G.winnerSeat=G.landlord;
+  G.passes=0;G.lastAction=["","",""];G.lastPlayCards=null;
+  renderGame();schedule(playTurn,350);
+}
+/* ---- 出牌 ---- */
+function playTurn(){
+  if(!G||G.phase!=="playing")return;
+  G.lock=false;
+  renderGame();
+  if(G.turn!==0){
+    var seat=G.turn;
+    schedule(function(){
+      if(!G||G.phase!=="playing"||G.turn!==seat)return;
+      var mv=aiChoose(G.hands[seat],{target:G.target,winnerSeat:G.winnerSeat,mySeat:seat,
+        landlordSeat:G.landlord,handCounts:G.hands.map(function(h){return h.length;}),
+        level:G.aiLevel,pers:G.pers[seat]});
+      if(mv)doPlay(seat,mv.cards);else doPass(seat);
+    },aiDelay());
+  }
+}
+function doPlay(seat,cards){
+  if(!G||G.lock||G.phase!=="playing"||G.turn!==seat)return;
+  G.lock=true;
+  var ev=evaluate(cards);
+  var ids={};cards.forEach(function(c){ids[c.id]=1;});
+  G.hands[seat]=G.hands[seat].filter(function(c){return !ids[c.id];});
+  G.playedCards=G.playedCards.concat(cards);
+  G.target=ev;G.winnerSeat=seat;G.passes=0;G.playsCount[seat]++;
+  G.lastPlayCards=sortHand(cards);G.lastAction[seat]=ev.label;
+  G.hintIdx=-1;
+  if(ev.type==="bomb"||ev.type==="rocket"){
+    G.bombs++;sfx("bomb");
+    if(seat===0)G.playerBombs++;
+    showSpeech(seat,ev.type==="rocket"?"王炸！！🚀":"炸弹！💣");
+  }else{
+    sfx("play");
+    var emote=(seat!==0&&Math.random()<0.14)?" · "+G.pers[seat].emotes[Math.floor(Math.random()*3)]:"";
+    showSpeech(seat,ev.label+emote);
+  }
+  if(seat===0)G.selected={};
+  renderGame();
+  if(G.hands[seat].length===0){schedule(function(){settle(seat);},800);return;}
+  G.turn=(seat+1)%3;
+  schedule(playTurn,480);
+}
+function doPass(seat){
+  if(!G||G.lock||G.phase!=="playing"||G.turn!==seat)return;
+  G.lock=true;
+  G.lastAction[seat]="不出";showSpeech(seat,"不出");sfx("pass");
+  G.passes++;renderGame();
+  if(G.passes>=2){
+    G.target=null;G.lastPlayCards=null;G.passes=0;
+    G.turn=G.winnerSeat;G.lastAction=["","",""];
+    schedule(function(){showSpeech(G.turn,"我来领出");playTurn();},650);
+    return;
+  }
+  G.turn=(seat+1)%3;
+  schedule(playTurn,480);
+}
+function selectedCards(){
+  return G.hands[0].filter(function(c){return G.selected[c.id];});
+}
+function toggleCard(id,el){
+  if(!G||G.lock||G.phase!=="playing"||G.turn!==0)return;
+  if(G.selected[id])delete G.selected[id];else G.selected[id]=1;
+  el.classList.toggle("sel",!!G.selected[id]);
+  sfx("select");
+}
+function clearSelect(){
+  if(!G)return;G.selected={};G.hintIdx=-1;sfx("click");renderGame();
+}
+function sortCards(){
+  if(!G)return;
+  G.hands[0]=sortHand(G.hands[0]);sfx("deal");toast("🃏 已自动理牌");
+  renderGame();
+}
+function hint(){
+  if(!G||G.lock||G.phase!=="playing"||G.turn!==0)return;
+  var moves=sortedMoves(G.hands[0],G.target);
+  if(!moves.length){sfx("error");toast("没有能压过的牌，建议「不出」");shakeHand();return;}
+  G.hintIdx=(G.hintIdx+1)%Math.min(moves.length,12);
+  var mv=moves[G.hintIdx];
+  G.selected={};mv.cards.forEach(function(c){G.selected[c.id]=1;});
+  sfx("select");renderGame();
+  toast("💡 提示："+mv.ev.label+"（再点提示换一种）");
+}
+function shakeHand(){
+  var h=document.querySelector(".hand");
+  if(h){h.classList.remove("shake");void h.offsetWidth;h.classList.add("shake");}
+}
+function playSelected(){
+  if(!G||G.lock||G.phase!=="playing"||G.turn!==0)return;
+  var cards=selectedCards();
+  if(!cards.length){toast("先点选手牌再出牌");shakeHand();return;}
+  var ev=evaluate(cards);
+  if(!ev){sfx("error");toast("这不是合法牌型，看看规则帮助 📖");shakeHand();return;}
+  if(G.target&&!canBeat(ev,G.target)){sfx("error");toast("压不过上家的「"+G.target.label+"」");shakeHand();return;}
+  doPlay(0,cards);
+}
+function passTurn(){
+  if(!G||G.lock||G.phase!=="playing"||G.turn!==0)return;
+  if(!G.target){toast("你是领出方，必须出牌");shakeHand();return;}
+  G.selected={};doPass(0);
+}
+function toggleCounter(){
+  G.counterOn=!G.counterOn;counterPref=G.counterOn;sfx("click");renderGame();
+}
+/* ---- 结算 ---- */
+function settle(winnerSeat){
+  if(!G||G.settled)return;
+  G.settled=true;G.phase="settled";
+  var landlord=G.landlord,landlordWin=winnerSeat===landlord;
+  var playerWin=landlordWin===(landlord===0);
+  var spring=landlordWin&&G.playsCount.every(function(p,i){return i===landlord||p===0;});
+  var anti=!landlordWin&&G.playsCount[landlord]===1;
+  var globalMult=Math.pow(2,G.bombs)*((spring||anti)?2:1);
+  var unit=G.room.base*G.bidCur*globalMult;
+  var deltas=[0,0,0],farmerLines=[];
+  [0,1,2].filter(function(s){return s!==landlord;}).forEach(function(f){
+    var amount=unit*(G.doubles[landlord]?2:1)*(G.doubles[f]?2:1);
+    if(landlordWin){deltas[landlord]+=amount;deltas[f]-=amount;}
+    else{deltas[landlord]-=amount;deltas[f]+=amount;}
+    farmerLines.push({farmer:f,amount:amount});
+  });
+  var rawDelta=deltas[0],actualDelta=rawDelta;
+  if(rawDelta<0&&S.coins+rawDelta<0)actualDelta=-S.coins;
+  var oldLevel=levelOf();
+  S.coins+=actualDelta;
+  var diamondGain=0;
+  S.diamonds+=diamondGain;
+  var expGain=playerWin?(25+G.room.cap*10):10;
+  S.exp+=expGain;
+  var st=S.stats;
+  st.games++;if(playerWin)st.wins++;
+  if(landlord===0){st.landlordGames++;if(landlordWin)st.landlordWins++;}
+  st.bombs+=G.playerBombs;
+  if((spring||anti)&&playerWin)st.springs++;
+  if(playerWin){st.streak++;st.bestStreak=Math.max(st.bestStreak,st.streak);}
+  else st.streak=0;
+  if(actualDelta>st.biggestWin)st.biggestWin=actualDelta;
+  bumpDaily("game");if(playerWin)bumpDaily("win");
+  for(var i=0;i<G.playerBombs;i++)bumpDaily("bomb");
+  if(G.flags.landlord)bumpDaily("landlord");
+  if(G.flags.double)bumpDaily("double");
+  S.history.unshift({date:todayStr(),room:G.room.name,role:landlord===0?"地主":"农民",
+    win:playerWin,delta:actualDelta,mult:G.bidCur*globalMult});
+  S.history=S.history.slice(0,30);
+  save();
+  sfx(playerWin?"win":"lose");
+  if(playerWin)setTimeout(function(){sfx("coin");},650);
+  renderGame();
+  var lines="";
+  lines+='<div class="sl"><span>剩余牌</span><b>'+[0,1,2].map(function(s){return esc(seatName(s))+' '+(G.hands[s].length?G.hands[s].map(function(c){return rankLabel(c.v);}).join(' '):'出完');}).join(' · ')+'</b></div>';
+  lines+='<div class="sl"><span>底分 × 叫分</span><b>'+G.room.base+' × '+G.bidCur+'</b></div>';
+  lines+='<div class="sl"><span>倍数（炸弹/王炸 ×'+G.bombs+(spring?" · 春天":anti?" · 反春天":"")+'）</span><b>×'+globalMult+'</b></div>';
+  farmerLines.forEach(function(fl){
+    var dbl=(G.doubles[landlord]?"地主加倍 ":"")+(G.doubles[fl.farmer]?seatName(fl.farmer)+"加倍":"");
+    lines+='<div class="sl"><span>'+seatName(landlord)+'（地主） vs '+seatName(fl.farmer)+(dbl?" · "+dbl:"")+'</span><b>'+fmt(fl.amount)+' 🪙</b></div>';
+  });
+  [0,1,2].forEach(function(s){
+    var d=s===0?actualDelta:deltas[s];
+    lines+='<div class="sl"><span>'+seatAvatar(s)+' '+esc(seatName(s))+(s===landlord?" 👑":"")+'</span>'+
+      '<b class="'+(d>=0?"pos":"neg")+'">'+(d>=0?"+":"")+fmt(d)+' 🪙</b></div>';
+  });
+  if(actualDelta!==rawDelta)lines+='<div class="sl"><span>金币不足，已按剩余金币结算</span><b>🪙0</b></div>';
+  lines+='<div class="sl"><span>奖励</span><b>经验 +'+expGain+(diamondGain?" · 💎+"+diamondGain:"")+(levelOf()>oldLevel?" · 🎉 升到 Lv."+levelOf():"")+'</b></div>';
+  var title=playerWin?(spring?"🌸 春天大胜！":anti?"🌸 反春天大胜！":"🎉 你赢了！"):"😢 这局输了";
+  var sub=(landlordWin?"地主":"农民")+"获胜 · "+esc(seatName(winnerSeat))+" 先出完牌";
+  schedule(function(){
+    openModal('<div class="settle-head"><div class="sicon">'+(playerWin?"🏆":"🍂")+'</div><h2>'+title+'</h2>'+
+      '<div class="psub" style="margin:0">'+sub+'</div></div>'+
+      '<div class="settle-lines">'+lines+'</div>'+
+      '<div class="btn-pair"><button class="ghost-btn" onclick="backToLobby()">返回大厅</button>'+
+      '<button class="big-btn" onclick="closeModal();againGame()">再来一局</button></div>');
+  },650);
+}
+
+/* ================= 对局渲染 ================= */
+function cardHtml(c,cls,onclick){
+  var red=(c.suit===1||c.suit===3);
+  if(c.v>=16){
+    return '<div class="card joker '+(c.v===17?"big":"small")+' '+(cls||"")+'" '+(onclick?'onclick="'+onclick+'"':"")+'>'+
+      '<span class="corner"><span class="rk">'+(c.v===17?"大王":"小王")+'</span></span>'+
+      '<span class="joker-face">'+(c.v===17?"🃏":"🤡")+'</span></div>';
+  }
+  return '<div class="card'+(red?" red":"")+' '+(cls||"")+'" '+(onclick?'onclick="'+onclick+'"':"")+'>'+
+    '<span class="corner"><span class="rk">'+rankLabel(c.v)+'</span><span class="st">'+SUITS[c.suit]+'</span></span>'+
+    '<span class="big-suit">'+SUITS[c.suit]+'</span></div>';
+}
+var speechTimers={};
+function showSpeech(seat,text){
+  if(!G)return;
+  G.speech[seat]={text:text,until:Date.now()+1900};
+  var el=$("speech-"+seat);
+  if(el){el.textContent=text;el.classList.add("show");}
+  clearTimeout(speechTimers[seat]);
+  speechTimers[seat]=setTimeout(function(){
+    if(G&&G.speech[seat])delete G.speech[seat];
+    var e2=$("speech-"+seat);if(e2)e2.classList.remove("show");
+  },1900);
+}
+function speechDiv(seat,cls){
+  var sp=G.speech&&G.speech[seat];
+  var on=sp&&sp.until>Date.now();
+  return '<div class="speech '+cls+(on?" show":"")+'" id="speech-'+seat+'">'+(on?esc(sp.text):"")+'</div>';
+}
+function counterHtml(){
+  if(!S.owned.counter||!G.counterOn)return "";
+  var total={};makeDeck().forEach(function(c){total[c.v]=(total[c.v]||0)+1;});
+  var known={};
+  G.hands[0].forEach(function(c){known[c.id]=c;});
+  G.playedCards.forEach(function(c){known[c.id]=c;});
+  if(G.bottomRevealed&&G.landlord!==0)G.bottom.forEach(function(c){known[c.id]=c;});
+  Object.keys(known).forEach(function(id){total[known[id].v]--;});
+  var cells=[];
+  for(var v=3;v<=17;v++){
+    cells.push('<span class="'+(total[v]===0?"zero":"")+'">'+rankLabel(v)+'×'+total[v]+'</span>');
+  }
+  return '<div class="counter-bar show">'+cells.join("")+'</div>';
+}
+function seatHtml(seat,side){
+  var n=G.hands[seat].length;
+  var backs="";
+  for(var i=0;i<Math.min(n,12);i++)backs+='<span class="mini-back"></span>';
+  var role=G.landlord>=0&&G.phase!=="bidding"
+    ?'<span class="role-tag'+(seat===G.landlord?"":" farmer")+'">'+(seat===G.landlord?"地主":"农民")+'</span>':"";
+  var dbl=G.doubles[seat]&&G.phase!=="bidding"&&G.phase!=="doubling"?' ✖️2':"";
+  return '<div class="seat '+side+(G.turn===seat&&G.phase!=="settled"?" active":"")+'">'+
+    '<div class="ava">'+role+G.pers[seat].avatar+'</div>'+
+    '<div class="sname">'+G.pers[seat].name+dbl+'</div>'+
+    '<div class="opp-backs">'+backs+'</div>'+
+    '<span class="count-badge">剩 '+n+' 张</span>'+
+    (G.lastAction[seat]?'<span class="count-badge" style="background:rgba(0,0,0,.45)">'+G.lastAction[seat]+'</span>':"")+
+    '</div>';
+}
+function controlsHtml(){
+  var h="";
+  if(G.lock&&G.phase!=="settled")return h;
+  if(G.phase==="bidding"&&G.turn===0){
+    h+='<button class="act-btn pass" onclick="playerBid(0)">不叫</button>';
+    [1,2,3].forEach(function(v){
+      h+='<button class="act-btn bid" '+(v<=G.bidCur?"disabled":"")+' onclick="playerBid('+v+')">叫 '+v+' 分</button>';
+    });
+  }else if(G.phase==="doubling"&&G.doubleOrder[G.doubleIdx]===0){
+    h+='<button class="act-btn pass" onclick="playerDouble(false)">不加倍</button>';
+    h+='<button class="act-btn double" onclick="playerDouble(true)">加倍 ✖️2</button>';
+  }else if(G.phase==="playing"&&G.turn===0){
+    h+='<button class="act-btn hint" onclick="hint()">💡 提示</button>';
+    h+='<button class="act-btn pass" '+(G.target?"":"disabled")+' onclick="passTurn()">不出</button>';
+    h+='<button class="act-btn play" onclick="playSelected()">出牌</button>';
+  }else if(G.phase==="settled"){
+    h+='<button class="act-btn pass" onclick="backToLobby()">返回大厅</button>';
+    h+='<button class="act-btn play" onclick="againGame()">再来一局</button>';
+  }
+  if(G.phase==="playing"||G.phase==="bidding"||G.phase==="doubling"){
+    h+='<button class="act-btn sort" style="padding:11px 18px;font-size:15px" onclick="sortCards()">理牌</button>';
+    if(G.phase==="playing"&&G.turn===0)
+      h+='<button class="act-btn pass" style="padding:11px 18px;font-size:15px" onclick="clearSelect()">重选</button>';
+  }
+  return h;
+}
+function turnHintText(){
+  if(G.phase==="bidding")
+    return G.turn===0?"🗣️ 轮到你叫分（当前最高 "+G.bidCur+" 分）":"🗣️ "+seatName(G.turn)+" 思考叫分中…";
+  if(G.phase==="doubling"){
+    var seat=G.doubleOrder[G.doubleIdx];
+    if(seat===undefined)return "✖️ 加倍结束，准备开局…";
+    return seat===0?"✖️ 是否加倍？赢了多赢，输了多输":"✖️ "+seatName(seat)+" 考虑加倍中…";
+  }
+  if(G.phase==="playing"){
+    if(G.turn===0)return G.target?"👉 压过「"+G.target.label+"」，或选择不出":"👉 你领出，任意合法牌型";
+    return "⏳ "+seatName(G.turn)+" 出牌中…";
+  }
+  return "本局结束";
+}
+function renderGame(){
+  if(!G)return;
+  var vw=window.innerWidth,vh=window.innerHeight;
+  var cw=Math.max(42,Math.min(70,Math.min(vw/15.5,vh/5.4)));
+  var ch=Math.round(cw*1.42);
+  var hand=G.hands[0],n=hand.length;
+  var step=n>1?Math.min(cw*0.66,(vw*0.95-cw)/(n-1)):0;
+  var handW=n?Math.round(step*(n-1)+cw):0;
+  var cardsHtml=hand.map(function(c,i){
+    return cardHtml(c,G.selected[c.id]?"sel":"",'toggleCard('+c.id+',this)')
+      .replace('class="card','style="left:'+Math.round(i*step)+'px" class="card');
+  }).join("");
+  var bottomHtml=G.bottomRevealed
+    ?G.bottom.map(function(c){return cardHtml(c,"bottom-mini");}).join("")
+    :'<span class="cardback-mini"></span><span class="cardback-mini"></span><span class="cardback-mini"></span>';
+  var mult=Math.pow(2,G.bombs);
+  var lastHtml="";
+  if(G.lastPlayCards&&G.lastPlayCards.length){
+    lastHtml='<div class="last-play">'+G.lastPlayCards.map(function(c){return cardHtml(c,"mini-card");}).join("")+'</div>'+
+      '<div class="turn-hint">'+seatAvatar(G.winnerSeat)+' '+esc(seatName(G.winnerSeat))+' · '+G.target.label+'</div>';
+  }
+  var myRole=G.landlord>=0&&G.phase!=="bidding"
+    ?'<span class="role-tag'+(G.landlord===0?"":" farmer")+'">'+(G.landlord===0?"地主":"农民")+'</span>':"";
+  $("game").innerHTML=
+    '<div class="rotate-tip">📱 建议横屏游玩，牌面更大更清楚（点大厅「横屏」可全屏）</div>'+
+    '<div class="game-top">'+
+      '<button class="gbtn" onclick="exitGame()">⬅ 大厅</button>'+
+      '<span class="room-info">'+G.room.icon+' '+G.room.name+' · 底分 <b>'+G.room.base+'</b>'+
+        (G.bidCur?' · 叫分 <b>'+G.bidCur+'</b>':"")+' · 倍数 <b>×'+mult+'</b>'+
+        ' · '+AI_LEVELS[G.aiLevel]+' AI</span>'+
+      '<span class="pill" style="font-size:13px;padding:5px 12px">🪙 '+fmt(S.coins)+' · 💎 '+fmt(S.diamonds)+'</span>'+
+      (S.owned.counter?'<button class="gbtn" onclick="toggleCounter()">🧮 记牌器'+(G.counterOn?"开":"关")+'</button>':"")+
+      '<div class="bottom-cards"><span class="bl">底牌</span>'+bottomHtml+'</div>'+
+    '</div>'+
+    counterHtml()+
+    '<div class="table">'+
+      seatHtml(2,"left")+seatHtml(1,"right")+
+      speechDiv(2,"sp-left")+speechDiv(1,"sp-right")+speechDiv(0,"sp-me")+
+      '<div class="play-zone">'+lastHtml+
+        '<div class="turn-hint">'+turnHintText()+'</div>'+
+      '</div>'+
+      '<div class="my-seat'+(G.turn===0&&G.phase!=="settled"?" active":"")+'">'+
+        '<div class="ava">'+myRole+S.avatar+'</div>'+
+        '<div><div class="sname">'+esc(S.name)+(G.doubles[0]&&G.phase==="playing"?" ✖️2":"")+'</div>'+
+        '<div class="scoins">Lv.'+levelOf()+' · 剩 '+n+' 张'+(G.lastAction[0]?" · "+G.lastAction[0]:"")+'</div></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="controls">'+controlsHtml()+'</div>'+
+    '<div class="hand-wrap"><div class="hand" style="--cw:'+cw+'px;--ch:'+ch+'px;width:'+handW+'px">'+cardsHtml+'</div></div>';
+}
+var resizeTimer=null;
+window.addEventListener("resize",function(){
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(function(){if(G&&!$("game").classList.contains("hidden"))renderGame();},160);
+});
+/* ================= 初始化 ================= */
+loadSave();
+renderLobby();
+</script>
+</body>
+</html>
